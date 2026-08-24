@@ -254,6 +254,15 @@
     .flow .ar,.hot,.blob,.run .pulse { animation:none !important; }
     .anim.in .flow .p,.anim.in .step { animation:none !important; }
   }
+
+  .tabbar { display:flex; gap:4px; background:rgba(128,128,128,.14); border-radius:999px; padding:3px; }
+  .tt { font-family:'Space Mono',monospace; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase;
+        padding:6px 13px; border-radius:999px; color:#1A1A1A; opacity:.72; white-space:nowrap; transition:all .2s; text-decoration:none; }
+  body[data-dark="1"] .tt { color:#fff; }
+  .tt:hover { opacity:1; }
+  .tt.on, body[data-dark="1"] .tt.on { background:#FF0033; color:#fff; opacity:1; }
+  @media (max-width:420px){ .tt { font-size:.6rem; padding:5px 9px; } }
+  @media print { .tabbar { display:none !important; } }
 </style>
 </head>
 <body data-dark="1">
@@ -268,7 +277,8 @@
 
 <!-- HEADER -->
 <header id="header" class="fixed top-0 left-0 w-full h-16 z-50 flex items-center justify-between px-5 md:px-9 transition-colors duration-500">
-  <a href="#hero" class="flex items-center gap-3" aria-label="Accueil">
+  <div class="flex items-center gap-4 min-w-0">
+  <a href="#hero" class="flex items-center gap-3 flex-none" aria-label="Accueil">
     <svg viewBox="48 42 706 216" class="h-6 w-auto" role="img" aria-label="Exoflow">
       <path fill="#FF0033" d="M247.07,105.81H127.28l-37.6,17V229.69A102.66,102.66,0,1,1,247.07,105.81Z"/>
       <path fill="#F9F9F9" d="M257,150a102.73,102.73,0,0,1-129.76,99V105.81H247.07A102.31,102.31,0,0,1,257,150Z"/>
@@ -283,6 +293,11 @@
     </svg>
     <span class="hidden sm:block text-xs font-mono tracking-widest opacity-60" style="color:inherit">FORMATION CLAUDE</span>
   </a>
+  <nav class="tabbar" aria-label="Niveaux">
+    <a href="index.html" class="tt on" aria-current="page">Les bases</a>
+    <a href="claude-code.html" class="tt">Avancé</a>
+  </nav>
+  </div>
   <nav class="hidden xl:flex items-center gap-4 text-[12.5px] font-medium" aria-label="Modules">
     <a href="#outil" class="ulink nav-link">L'outil</a>
     <a href="#pouvoirs" class="ulink nav-link">Compétences</a>
@@ -310,6 +325,8 @@
   <a href="#securite" class="mnav">Sécurité</a>
   <a href="#quiz" class="mnav">Quiz</a>
   <a href="#memo" class="mnav">Mémo</a>
+  <span class="text-white/30 text-sm mt-4">—</span>
+  <a href="claude-code.html" class="mnav text-white/60">Niveau avancé →</a>
 </div>
 
 <!-- HERO -->
@@ -1450,6 +1467,17 @@
       <div class="lbl" style="color:rgba(255,255,255,.5)">Pour aller plus loin — la documentation officielle</div>
       <p class="text-sm text-white/65 mt-2 mb-5 max-w-2xl">Ce guide reflète nos usages. La documentation d'Anthropic fait autorité sur le fonctionnement du produit et évolue plus vite que nous — vérifiez-y les détails techniques et les conditions de votre offre.</p>
       <div class="flex flex-wrap gap-2" id="docLinks"></div>
+    </div>
+
+    <!-- VERS LE NIVEAU AVANCÉ -->
+    <div class="mt-8 rounded-2xl border-l-4 border-red p-7 anim" style="background:rgba(255,255,255,.05)">
+      <div class="lbl text-redlight">La suite</div>
+      <h3 class="font-display text-2xl md:text-3xl text-white leading-snug mt-1">Une fois ces réflexes acquis, il reste une couche en dessous.</h3>
+      <p class="text-sm text-white/70 mt-3 max-w-2xl">
+        Ce guide vous apprend à donner la bonne consigne. Le niveau avancé s'intéresse à ce que Claude a réellement sous les yeux quand il vous répond :
+        pourquoi la qualité se dégrade quand une conversation s'allonge, comment reprendre la main, et comment lui donner une mémoire de projet qui survit d'une session à l'autre.
+      </p>
+      <div class="mt-5"><a href="claude-code.html" class="bg-red text-white px-7 py-3.5 rounded-full font-semibold hover:scale-[1.03] transition inline-block">Passer au niveau avancé →</a></div>
     </div>
   </div>
 

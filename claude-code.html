@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Formation Claude — niveau avancé</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='60 38 224 224'%3E%3Crect x='60' y='38' width='224' height='224' rx='52' fill='%2314110F'/%3E%3Cpath fill='%23FF0033' d='M247.07,105.81H127.28l-37.6,17V229.69A102.66,102.66,0,1,1,247.07,105.81Z'/%3E%3Cpath fill='%23F9F9F9' d='M257,150a102.73,102.73,0,0,1-129.76,99V105.81H247.07A102.31,102.31,0,0,1,257,150Z'/%3E%3Cpath fill='%23195EDD' d='M127.28,105.81V249a102.27,102.27,0,0,1-37.6-19.34V122.76Z'/%3E%3C/svg%3E" />
+<meta name="description" content="Niveau avancé : comprendre et piloter le contexte de Claude — les six couches, la dégradation, le cycle agentique, les trois gestes, la mémoire de projet, les corpus et l'hygiène." />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+<script>
+  tailwind.config = { theme: { extend: {
+    colors: { ink:'#1A1A1A', paper:'#14110F', off:'#F7F6F4', line:'#E6E4E0',
+      red:'#FF0033', reddark:'#D10029', redlight:'#FF5D76', blue:'#195EDD', mut:'#5A5A5A', mutd:'#A9A6A1' },
+    fontFamily: { display:['Fraunces','serif'], body:['Inter','sans-serif'], mono:['Space Mono','monospace'] },
+  }}};
+</script>
+
+<style>
+  :root { --red:#FF0033; --blue:#195EDD; --ink:#1A1A1A; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Inter',sans-serif; color:#1A1A1A; background:#fff; overflow-x:clip; }
+  h1,h2,h3,h4,.font-display { font-family:'Fraunces',serif; }
+  .eyebrow { font-family:'Space Mono',monospace; letter-spacing:.22em; text-transform:uppercase; font-size:.7rem; font-weight:700; }
+  .chip { font-family:'Space Mono',monospace; font-size:.66rem; letter-spacing:.04em; }
+  ::selection { background:#FF0033; color:#fff; }
+  a:focus-visible,button:focus-visible,textarea:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+
+  section { transition: background-color .6s ease, color .6s ease; }
+  .anim { opacity:0; transform:translateY(20px); transition:opacity .7s ease, transform .7s ease; }
+  .anim.in { opacity:1; transform:none; }
+  .logo-word { fill:#1A1A1A; transition:fill .4s ease; }
+  body[data-dark="1"] .logo-word { fill:#fff; }
+  .ulink { position:relative; }
+  .ulink::after { content:''; position:absolute; left:0; bottom:-2px; width:100%; height:1.5px; background:currentColor; transform:scaleX(0); transform-origin:left; transition:transform .25s ease; }
+  .ulink:hover::after { transform:scaleX(1); }
+  .nav-prog { position:fixed; top:0; left:0; height:3px; background:var(--red); z-index:60; width:0; }
+  .nav-link.active { color:var(--red); }
+
+  /* lien vers la doc officielle */
+  .doclink { display:inline-flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:.66rem; letter-spacing:.03em;
+    border:1px solid #E6E4E0; border-radius:999px; padding:5px 12px; color:#5A5A5A; transition:all .2s; text-decoration:none; }
+  .doclink:hover { border-color:var(--red); color:var(--ink); }
+  .doclink::before { content:'↗'; color:var(--red); font-size:.72rem; }
+  .darksec .doclink { border-color:rgba(255,255,255,.22); color:rgba(255,255,255,.72); }
+  .darksec .doclink:hover { border-color:var(--red); color:#fff; }
+
+  .band { position:relative; height:40vh; min-height:270px; overflow:hidden; background:#14110F; }
+  .band .bg { position:absolute; inset:0; }
+  .band .veil { position:absolute; inset:0; background:linear-gradient(90deg,rgba(20,17,15,.86) 0%,rgba(20,17,15,.55) 45%,rgba(20,17,15,.25) 100%); }
+  .band .band-in { position:relative; z-index:2; height:100%; display:flex; flex-direction:column; justify-content:center; }
+  .blob { position:absolute; border-radius:50%; filter:blur(70px); opacity:.5; will-change:transform; }
+  .blob.r { background:#FF0033; } .blob.b { background:#195EDD; }
+  @keyframes drift { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(50px,-24px) scale(1.12)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1.05)} 50%{transform:translate(-46px,20px) scale(.94)} }
+  .blob { animation:drift 11s ease-in-out infinite; }
+  .blob.b { animation:drift2 13s ease-in-out infinite; }
+
+  .copybtn { transition:all .2s; }
+  .copybtn.copied { background:#16a34a !important; color:#fff !important; border-color:#16a34a !important; }
+  .promptbox { position:relative; }
+  .promptbox p { white-space:pre-line; }
+
+  .lbl { font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; margin-bottom:.35rem; }
+  .hot { display:inline-grid; place-content:center; width:20px; height:20px; border-radius:50%; background:#FF0033; color:#fff; font-family:'Space Mono',monospace; font-size:11px; font-weight:700; flex:none; }
+  .flow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .flow .p { font-family:'Space Mono',monospace; font-size:11px; border:1px solid #E6E4E0; border-radius:999px; padding:6px 12px; background:#F7F6F4; color:#1A1A1A; }
+  .flow .p.hl { background:#1A1A1A; color:#fff; border-color:#1A1A1A; }
+  .flow .ar { color:#FF0033; font-weight:700; animation:nudge 1.8s ease-in-out infinite; }
+  @keyframes nudge { 0%,100%{transform:translateX(0);opacity:.6} 50%{transform:translateX(3px);opacity:1} }
+  .darksec .flow .p { background:rgba(255,255,255,.06); color:#fff; border-color:rgba(255,255,255,.18); }
+  .darksec .flow .p.hl { background:#FF0033; color:#fff; border-color:#FF0033; }
+
+  .acc { border:1px solid #E6E4E0; border-radius:16px; overflow:hidden; background:#fff; }
+  .acc + .acc { margin-top:12px; }
+  .acc-head { width:100%; display:flex; align-items:center; gap:14px; padding:18px 20px; text-align:left; cursor:pointer; background:none; }
+  .acc-body { max-height:0; overflow:hidden; transition:max-height .5s ease, opacity .4s ease; opacity:0; }
+  .acc.open .acc-body { max-height:2200px; opacity:1; }
+  .acc.open .acc-tog { transform:rotate(45deg); }
+  .acc-tog { transition:transform .3s ease; }
+  .darksec .acc { background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.12); }
+  .darksec .acc-head:hover { background:rgba(255,255,255,.03); }
+
+  /* ===== reconstitutions d'interface ===== */
+  .win { border-radius:14px; overflow:hidden; border:1px solid #E6E4E0; box-shadow:0 24px 60px rgba(0,0,0,.16); background:#fff; }
+  .win-bar { height:34px; display:flex; align-items:center; gap:7px; padding:0 13px; background:#F3F2F0; border-bottom:1px solid #E6E4E0; }
+  .win-bar .dot { width:10px; height:10px; border-radius:50%; }
+  .win-bar .url { font-family:'Space Mono',monospace; font-size:10.5px; color:#8a8780; margin-left:10px; }
+  .app { display:flex; min-height:330px; font-size:13px; color:#1A1A1A; }
+  .side { width:168px; flex:none; background:#FAF9F7; border-right:1px solid #E6E4E0; padding:12px 10px; }
+  .side .nw { display:flex; align-items:center; gap:7px; background:#1A1A1A; color:#fff; border-radius:8px; padding:7px 10px; font-size:12px; font-weight:600; }
+  .side .sect { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:#A9A6A1; margin:14px 0 6px; }
+  .side .it { padding:5px 8px; border-radius:6px; color:#5A5A5A; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .side .it.on { background:#EFEDE9; color:#1A1A1A; font-weight:500; }
+  .appmain { flex:1; padding:14px 16px; display:flex; flex-direction:column; position:relative; }
+  .msw { display:inline-flex; background:#F3F2F0; border-radius:999px; padding:3px; gap:2px; align-self:flex-start; }
+  .msw b { font-size:11.5px; font-weight:600; padding:5px 14px; border-radius:999px; color:#8a8780; }
+  .msw b.on { background:#1A1A1A; color:#fff; }
+  .comp { margin-top:auto; border:1px solid #E6E4E0; border-radius:14px; padding:10px 12px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+  .comp .ph { color:#A9A6A1; font-size:12.5px; }
+  .comp .row { display:flex; align-items:center; gap:8px; margin-top:10px; }
+  .comp .ic { width:24px; height:24px; border-radius:7px; border:1px solid #E6E4E0; display:grid; place-content:center; font-size:13px; color:#5A5A5A; }
+  .comp .mdl { margin-left:auto; font-size:11.5px; color:#5A5A5A; border:1px solid #E6E4E0; border-radius:999px; padding:4px 10px; }
+  .comp .send { width:26px; height:26px; border-radius:8px; background:#FF0033; color:#fff; display:grid; place-content:center; font-size:12px; }
+  .dd { position:absolute; background:#fff; border:1px solid #E6E4E0; border-radius:12px; box-shadow:0 18px 46px rgba(0,0,0,.16); padding:6px; width:250px; z-index:3; }
+  .dd .hd { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:#A9A6A1; padding:7px 9px 5px; }
+  .dd .r { display:flex; align-items:flex-start; gap:9px; padding:7px 9px; border-radius:8px; }
+  .dd .r.on { background:#F3F2F0; }
+  .dd .r .tx { flex:1; }
+  .dd .r .nm { display:block; font-size:12.5px; font-weight:600; }
+  .dd .r .ds { display:block; font-size:10.5px; color:#8a8780; line-height:1.35; margin-top:1px; }
+  .dd .r .ck { margin-left:auto; color:#FF0033; font-size:12px; }
+  .dd .bulb { width:7px; height:7px; border-radius:50%; margin-top:5px; flex:none; }
+  .run { border:1px solid #E6E4E0; border-radius:12px; background:#FAF9F7; padding:11px 13px; color:#1A1A1A; }
+  .run .rt { display:flex; align-items:center; gap:8px; font-weight:600; font-size:12.5px; }
+  .run .pulse { width:8px; height:8px; border-radius:50%; background:#FF0033; animation:pl 1.6s ease-in-out infinite; }
+  @keyframes pl { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,0,51,.4)} 50%{opacity:.6;box-shadow:0 0 0 5px rgba(255,0,51,0)} }
+  .run ul { list-style:none; margin:9px 0 0; padding:0; }
+  .run li { display:flex; gap:8px; padding:3px 0; color:#5A5A5A; font-size:11.5px; }
+  .run li .k { color:#0f9d58; font-weight:700; }
+  .run li .w { color:#A9A6A1; }
+  .run .ask { margin-top:10px; border-top:1px solid #E6E4E0; padding-top:9px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .run .ask .q { font-size:11.5px; flex:1; min-width:200px; }
+  .run .ask .b { font-size:10.5px; border-radius:999px; padding:4px 11px; border:1px solid #E6E4E0; color:#5A5A5A; }
+  .run .ask .b.pri { background:#1A1A1A; color:#fff; border-color:#1A1A1A; }
+  .usg { border:1px solid #E6E4E0; border-radius:12px; background:#fff; padding:12px 14px; color:#1A1A1A; }
+  .usg .t { display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:7px; }
+  .usg .trk { height:6px; border-radius:999px; background:#F3F2F0; overflow:hidden; }
+  .usg .trk i { display:block; height:100%; background:#FF0033; border-radius:999px; }
+  figcaption { font-family:'Space Mono',monospace; font-size:.62rem; color:#8a8780; margin-top:9px; letter-spacing:.02em; }
+  .darksec figcaption { color:rgba(255,255,255,.45); }
+
+  /* ===== schémas SVG ===== */
+  .sv-lbl { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+  .sv-ttl { font-family:'Fraunces',serif; font-size:15px; }
+  .sv-txt { font-family:'Inter',sans-serif; font-size:11.5px; }
+  .schema { width:100%; height:auto; display:block; }
+
+  /* ===== outils interactifs ===== */
+  .tool { border:1px solid #E6E4E0; border-radius:18px; background:#fff; overflow:hidden; color:#1A1A1A; }
+  .tool-hd { display:flex; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid #E6E4E0; background:#F7F6F4; }
+  .tool-hd .ix { width:26px; height:26px; border-radius:8px; background:#1A1A1A; color:#fff; display:grid; place-content:center; font-family:'Space Mono',monospace; font-size:11px; flex:none; }
+  .tool-hd h4 { margin:0; font-family:'Fraunces',serif; font-weight:400; font-size:1.12rem; }
+  .tool-hd p { margin:1px 0 0; font-size:.78rem; color:#5A5A5A; }
+  .tool-bd { padding:20px; }
+  .eq { margin-bottom:16px; }
+  .eq .qt { font-size:.9rem; font-weight:600; margin-bottom:8px; }
+  .eq .opts { display:flex; flex-wrap:wrap; gap:7px; }
+  .opt { font-size:.78rem; border:1px solid #E6E4E0; background:#fff; border-radius:999px; padding:7px 14px; cursor:pointer; transition:all .18s; color:#5A5A5A; }
+  .opt:hover { border-color:#A9A6A1; }
+  .opt.on { background:#1A1A1A; color:#fff; border-color:#1A1A1A; }
+  .verdict { border-radius:14px; padding:18px; background:#14110F; color:#fff; display:none; }
+  .verdict.show { display:block; }
+  .verdict .big { font-family:'Fraunces',serif; font-size:1.9rem; line-height:1.1; margin:6px 0 2px; }
+  .verdict .eff { font-family:'Space Mono',monospace; font-size:.72rem; color:#FF5D76; letter-spacing:.08em; text-transform:uppercase; }
+  .verdict .wy { font-size:.85rem; color:rgba(255,255,255,.72); margin-top:8px; }
+  .verdict .rst { margin-top:14px; font-family:'Space Mono',monospace; font-size:.66rem; color:rgba(255,255,255,.5); background:none; border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:6px 13px; cursor:pointer; }
+  .hint { font-size:.78rem; color:#8a8780; margin-top:10px; }
+  .gen { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media(max-width:820px){ .gen{grid-template-columns:1fr} }
+  .fld { margin-bottom:11px; }
+  .fld label { display:block; font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; color:#8a8780; margin-bottom:4px; }
+  .fld textarea { width:100%; box-sizing:border-box; border:1px solid #E6E4E0; border-radius:10px; padding:8px 10px; font-family:'Inter',sans-serif; font-size:.82rem; resize:vertical; min-height:44px; color:#1A1A1A; background:#fff; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .pst { font-size:.7rem; border:1px solid #E6E4E0; background:#F7F6F4; border-radius:999px; padding:5px 11px; cursor:pointer; color:#5A5A5A; }
+  .pst:hover { border-color:var(--red); color:#1A1A1A; }
+  .outbox { border-radius:14px; background:#14110F; padding:16px; position:relative; min-height:220px; }
+  .outbox pre { margin:0; white-space:pre-wrap; word-break:break-word; font-family:'Space Mono',monospace; font-size:.72rem; line-height:1.6; color:rgba(255,255,255,.86); }
+  .outbox pre.empty { color:rgba(255,255,255,.33); font-family:'Inter',sans-serif; font-size:.82rem; }
+  .cpbtn { position:absolute; top:12px; right:12px; font-family:'Space Mono',monospace; font-size:.62rem; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.1); color:#fff; border-radius:999px; padding:5px 12px; cursor:pointer; }
+  .cpbtn.done { background:#16a34a; border-color:#16a34a; }
+  .qz .qbox { border:1px solid #E6E4E0; border-radius:14px; padding:16px 18px; margin-bottom:10px; }
+  .qz .qn { font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:.1em; color:#A9A6A1; text-transform:uppercase; }
+  .qz .qq { font-size:.92rem; font-weight:600; margin:5px 0 11px; }
+  .qz .qa { display:block; width:100%; text-align:left; font-size:.82rem; border:1px solid #E6E4E0; background:#fff; border-radius:10px; padding:9px 13px; margin-bottom:6px; cursor:pointer; transition:all .16s; color:#1A1A1A; }
+  .qz .qa:hover:not([disabled]) { border-color:#A9A6A1; }
+  .qz .qa[disabled] { cursor:default; }
+  .qz .qa.good { border-color:#16a34a; background:rgba(22,163,74,.07); font-weight:600; }
+  .qz .qa.bad { border-color:var(--red); background:rgba(255,0,51,.06); }
+  .qz .exp { font-size:.8rem; color:#5A5A5A; border-left:3px solid var(--red); padding-left:11px; margin-top:9px; display:none; }
+  .qz .exp.show { display:block; }
+  .score { border-radius:14px; background:#F7F6F4; border:1px solid #E6E4E0; padding:16px 18px; display:none; align-items:center; gap:16px; }
+  .score.show { display:flex; }
+  .score .n { font-family:'Fraunces',serif; font-size:2rem; line-height:1; }
+  .score .m { font-size:.84rem; color:#5A5A5A; }
+  .filts { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:16px; }
+  .fbtn { font-size:.78rem; border:1px solid #E6E4E0; background:#fff; border-radius:999px; padding:7px 14px; cursor:pointer; color:#5A5A5A; transition:all .18s; }
+  .fbtn.on { background:#1A1A1A; color:#fff; border-color:#1A1A1A; }
+  .cgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(268px,1fr)); gap:12px; }
+  .ccard { border:1px solid #E6E4E0; border-radius:14px; padding:15px; background:#fff; display:flex; flex-direction:column; }
+  .ccard .cf { font-family:'Space Mono',monospace; font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:var(--blue); }
+  .ccard h5 { margin:5px 0 8px; font-family:'Fraunces',serif; font-weight:400; font-size:1rem; line-height:1.25; }
+  .ccard .cp { font-size:.75rem; color:#5A5A5A; line-height:1.55; background:#F7F6F4; border-radius:9px; padding:9px 11px; flex:1; }
+  .ccard .cft { display:flex; align-items:center; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  .ccard .tg { font-family:'Space Mono',monospace; font-size:.56rem; color:#8a8780; border:1px solid #E6E4E0; border-radius:999px; padding:2px 8px; }
+  .ccard .mini { margin-left:auto; font-family:'Space Mono',monospace; font-size:.6rem; border:1px solid #E6E4E0; background:#fff; border-radius:999px; padding:4px 10px; cursor:pointer; color:#5A5A5A; }
+  .ccard .mini.done { background:#16a34a; color:#fff; border-color:#16a34a; }
+  .lvl { display:inline-flex; gap:2px; }
+  .lvl i { width:4px; height:4px; border-radius:50%; background:#E6E4E0; }
+  .lvl i.f { background:var(--red); }
+  .ckrow { display:flex; align-items:flex-start; gap:11px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08); cursor:pointer; }
+  .ckbx { width:17px; height:17px; border-radius:5px; border:1.5px solid rgba(255,255,255,.35); flex:none; margin-top:2px; display:grid; place-content:center; font-size:11px; color:transparent; transition:all .18s; }
+  .ckrow.on .ckbx { background:#FF0033; border-color:#FF0033; color:#fff; }
+  .ckrow.on .cktx { color:rgba(255,255,255,.4); text-decoration:line-through; }
+  .cktx { font-size:.85rem; color:rgba(255,255,255,.85); }
+  .ckbar { height:6px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden; margin:14px 0 6px; }
+  .ckbar i { display:block; height:100%; background:#FF0033; border-radius:999px; transition:width .3s; }
+
+  .toolbar { position:fixed; right:14px; bottom:14px; z-index:55; display:flex; gap:8px; }
+  .toolbar button { font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.04em; background:#1A1A1A; color:#fff; border:1px solid rgba(255,255,255,.15); border-radius:999px; padding:9px 14px; box-shadow:0 8px 24px rgba(0,0,0,.22); cursor:pointer; transition:transform .15s; }
+  .toolbar button:hover { transform:translateY(-2px); }
+  body.presenter #header, body.presenter .nav-prog { display:none; }
+  body.presenter { font-size:1.06rem; }
+  #presHud { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:56; display:none; gap:14px; align-items:center; background:rgba(20,17,15,.85); color:#fff; border:1px solid rgba(255,255,255,.15); border-radius:999px; padding:9px 18px; font-family:'Space Mono',monospace; font-size:12px; backdrop-filter:blur(6px); }
+  body.presenter #presHud { display:flex; }
+  body.presenter .toolbar { display:none; }
+
+  @media print {
+    .nav-prog, #header, #menuBtn, #mobileMenu, .toolbar, .band, .no-print { display:none !important; }
+    .anim { opacity:1 !important; transform:none !important; }
+    .acc-body { max-height:none !important; opacity:1 !important; }
+    .acc-tog { display:none; }
+    section { background:#fff !important; color:#1A1A1A !important; padding:18px 22px !important; }
+    [class*="text-white"] { color:#1A1A1A !important; }
+    [class*="bg-white/"], [class*="border-white/"] { background:#fff !important; border-color:#E6E4E0 !important; }
+    .win, figure, .acc, .tool { box-shadow:none !important; }
+    .outbox, .verdict { background:#F7F6F4 !important; }
+    .outbox pre, .verdict, .verdict .wy, .cktx { color:#1A1A1A !important; }
+    .ckbx { border-color:#8a8780 !important; }
+    .ckrow { border-bottom-color:#E6E4E0 !important; }
+    a { color:#195EDD; }
+    .acc, figure, .ccard, .tool, .qbox { break-inside:avoid; }
+    h2, h3 { break-after:avoid; }
+    .cgrid { grid-template-columns:1fr 1fr !important; }
+  }
+
+  @keyframes popin { from{opacity:0;transform:translateY(8px) scale(.96)} to{opacity:1;transform:none} }
+  .anim.in .flow .p { animation:popin .5s both; }
+  .anim.in .flow .p:nth-child(1){animation-delay:.05s} .anim.in .flow .p:nth-child(3){animation-delay:.16s}
+  .anim.in .flow .p:nth-child(5){animation-delay:.27s} .anim.in .flow .p:nth-child(7){animation-delay:.38s}
+  @keyframes stepin { from{opacity:0;transform:translateX(-6px)} to{opacity:1;transform:none} }
+  .anim.in .step { animation:stepin .5s both; }
+  .anim.in .step:nth-child(2){animation-delay:.18s} .anim.in .step:nth-child(3){animation-delay:.36s}
+  .anim.in .step:nth-child(4){animation-delay:.54s} .anim.in .step:nth-child(5){animation-delay:.72s}
+  .hot { animation:hotpulse 2.6s ease-in-out infinite; }
+  @keyframes hotpulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,0,51,.38)} 50%{box-shadow:0 0 0 6px rgba(255,0,51,0)} }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;} .anim{opacity:1!important;transform:none!important;}
+    .flow .ar,.hot,.blob,.run .pulse { animation:none !important; }
+    .anim.in .flow .p,.anim.in .step { animation:none !important; }
+  }
+
+  /* ===== additions du niveau avancé ===== */
+  .tabbar { display:flex; gap:4px; background:rgba(128,128,128,.14); border-radius:999px; padding:3px; }
+  .tt { font-family:'Space Mono',monospace; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase;
+        padding:6px 13px; border-radius:999px; color:#1A1A1A; opacity:.72; white-space:nowrap; transition:all .2s; text-decoration:none; }
+  body[data-dark="1"] .tt { color:#fff; }
+  .tt:hover { opacity:1; }
+  .tt.on, body[data-dark="1"] .tt.on { background:#FF0033; color:#fff; opacity:1; }
+  @media (max-width:420px){ .tt { font-size:.6rem; padding:5px 9px; } }
+
+  kbd { font-family:'Space Mono',monospace; font-size:.8rem; background:rgba(255,255,255,.1);
+        border:1px solid rgba(255,255,255,.25); border-bottom-width:2px; border-radius:7px;
+        padding:3px 10px; color:#fff; white-space:nowrap; display:inline-block; }
+  .term kbd, body:not(.darksec) kbd { }
+  code { font-family:'Space Mono',monospace; font-size:.86em; background:#F7F6F4; border:1px solid #E6E4E0;
+         border-radius:5px; padding:1px 6px; }
+  .darksec code { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.15); color:#fff; }
+
+  .term { background:#14110F; color:#D9D6D0; border-radius:14px; border:1px solid #2a2622; }
+  .term pre { margin:0; white-space:pre-wrap; word-break:break-word;
+              font-family:'Space Mono',monospace; font-size:.72rem; line-height:1.65; }
+  .term .m { color:#8a8780; } .term .y { color:#FF5D76; } .term .g { color:#7bbf4f; }
+
+  table.tbl { width:100%; border-collapse:collapse; font-size:.86rem; background:#fff;
+              border:1px solid #E6E4E0; border-radius:14px; overflow:hidden; }
+  table.tbl th { text-align:left; padding:12px 15px; background:#F7F6F4; border-bottom:1px solid #E6E4E0;
+                 font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:.12em;
+                 text-transform:uppercase; color:#D10029; white-space:nowrap; }
+  table.tbl td { text-align:left; padding:12px 15px; border-bottom:1px solid #E6E4E0;
+                 vertical-align:top; color:#5A5A5A; }
+  table.tbl tr:last-child td { border-bottom:none; }
+  table.tbl strong { color:#1A1A1A; }
+  .v { display:inline-block; font-family:'Space Mono',monospace; font-size:.6rem; font-weight:700;
+       padding:3px 10px; border-radius:999px; white-space:nowrap; }
+  .v-good { background:rgba(15,157,88,.12); color:#0f9d58; }
+  .v-warn { background:rgba(217,119,6,.12); color:#b45309; }
+  .v-bad  { background:rgba(255,0,51,.09);  color:#D10029; }
+
+  @media print {
+    .tabbar { display:none !important; }
+    .term { background:#F7F6F4 !important; border-color:#E6E4E0 !important; }
+    .term pre, .term .m, .term .y, .term .g { color:#1A1A1A !important; }
+    kbd { background:#F7F6F4 !important; border-color:#c4c1bb !important; color:#1A1A1A !important; }
+    table.tbl { break-inside:auto; } table.tbl tr { break-inside:avoid; }
+  }
+</style>
+</head>
+<body data-dark="1">
+
+<div class="nav-prog" id="navprog"></div>
+
+<div class="toolbar no-print" aria-label="Outils de la page">
+  <button id="presentBtn" title="Mode présentation (plein écran, flèches ← →)">▶ Présenter</button>
+  <button id="pdfBtn" title="Exporter ou imprimer en PDF">⤓ PDF</button>
+</div>
+<div id="presHud" aria-hidden="true"><span id="hudCount">1 / 1</span><span class="opacity-50">·</span><span>← → naviguer</span><span class="opacity-50">·</span><span>Échap quitter</span></div>
+
+<!-- HEADER -->
+<header id="header" class="fixed top-0 left-0 w-full h-16 z-50 flex items-center justify-between px-5 md:px-9 transition-colors duration-500">
+  <div class="flex items-center gap-4 min-w-0">
+    <a href="index.html" class="flex items-center gap-3 flex-none" aria-label="Accueil">
+      <svg viewBox="48 42 706 216" class="h-6 w-auto" role="img" aria-label="Exoflow">
+        <path fill="#FF0033" d="M247.07,105.81H127.28l-37.6,17V229.69A102.66,102.66,0,1,1,247.07,105.81Z"/>
+        <path fill="#F9F9F9" d="M257,150a102.73,102.73,0,0,1-129.76,99V105.81H247.07A102.31,102.31,0,0,1,257,150Z"/>
+        <path fill="#195EDD" d="M127.28,105.81V249a102.27,102.27,0,0,1-37.6-19.34V122.76Z"/>
+        <path class="logo-word" d="M359.3,178.59A29.36,29.36,0,0,1,336.81,189a29.77,29.77,0,1,1,29.77-29.77,24.7,24.7,0,0,1-.52,5.33H324.2a16.47,16.47,0,0,0,3.25,5.46,13.37,13.37,0,0,0,10,4.55,13.84,13.84,0,0,0,9.62-4.16Zm-8.45-23.92a15.39,15.39,0,0,0-3.51-6.37,13.43,13.43,0,0,0-9.88-4.42,13.71,13.71,0,0,0-10,4.42,19.05,19.05,0,0,0-3.51,6.37Z"/>
+        <path class="logo-word" d="M411.17,160.13l19.37,27.3H411.69l-10.66-15-11.83,15H371.65L391,160.13,370.48,131.4h18.85L401,147.91l11.83-16.51h18.85Z"/>
+        <path class="logo-word" d="M502.17,159.35c0,16.51-13.78,29.64-31.07,29.64s-30.94-13.13-30.94-29.64,13.78-29.64,30.94-29.64S502.17,143,502.17,159.35Zm-16.38-.13a15.26,15.26,0,0,0-4.16-10.66,14,14,0,0,0-10.4-4.55,13.44,13.44,0,0,0-10.14,4.55,14.72,14.72,0,0,0-4.42,10.79,15,15,0,0,0,4.42,10.92,13.78,13.78,0,0,0,10.14,4.42,14.36,14.36,0,0,0,10.4-4.42A16.22,16.22,0,0,0,485.79,159.22Z"/>
+        <path class="logo-word" d="M554.69,108.52a8.12,8.12,0,0,0-6.11-3.12c-9.1,0-9.75,11.83-9.75,15.47V131.4H555.6v15.21H538.83v40.82h-15.6V146.61H512.57V131.4h10.66V120.87c0-9.1,2.34-16.77,6.89-22.36a23.49,23.49,0,0,1,18.46-8.71,23.79,23.79,0,0,1,17.94,8.45Z"/>
+        <path class="logo-word" d="M571.33,187.43V90.71H588v96.72Z"/>
+        <path class="logo-word" d="M659.08,159.35C659.08,175.86,645.3,189,628,189s-30.94-13.13-30.94-29.64,13.78-29.64,30.94-29.64S659.08,143,659.08,159.35Zm-16.38-.13a15.26,15.26,0,0,0-4.16-10.66,14,14,0,0,0-10.4-4.55A13.44,13.44,0,0,0,618,148.56a14.72,14.72,0,0,0-4.42,10.79A15,15,0,0,0,618,170.27a13.78,13.78,0,0,0,10.14,4.42,14.36,14.36,0,0,0,10.4-4.42A16.22,16.22,0,0,0,642.7,159.22Z"/>
+        <path class="logo-word" d="M748.26,131.4l-29.12,56h-2.21l-13.26-25.22-13.13,25.22h-2.08l-29.38-56H675.2l14.3,27.17,6.11-11.7-8.06-15.47h16.12L718,158.57l14.17-27.17Z"/>
+      </svg>
+    </a>
+    <nav class="tabbar" aria-label="Niveaux">
+      <a href="index.html" class="tt">Les bases</a>
+      <a href="claude-code.html" class="tt on" aria-current="page">Avancé</a>
+    </nav>
+  </div>
+  <nav class="hidden xl:flex items-center gap-4 text-[12.5px] font-medium" aria-label="Chapitres">
+    <a href="#contexte" class="ulink nav-link">Le contexte</a>
+    <a href="#fatigue" class="ulink nav-link">Zone de fatigue</a>
+    <a href="#boucle" class="ulink nav-link">Le cycle</a>
+    <a href="#gestes" class="ulink nav-link">Les 3 gestes</a>
+    <a href="#memoire" class="ulink nav-link">CLAUDE.md</a>
+    <a href="#corpus" class="ulink nav-link">Corpus</a>
+    <a href="#capitaliser" class="ulink nav-link">Capitaliser</a>
+    <a href="#hygiene" class="ulink nav-link">Sécurité</a>
+    <a href="#synthese" class="ulink nav-link">Synthèse</a>
+  </nav>
+  <button id="menuBtn" class="xl:hidden text-current text-2xl" aria-label="Ouvrir le menu">☰</button>
+</header>
+
+<div id="mobileMenu" class="fixed inset-0 z-40 bg-paper/96 text-white hidden flex-col items-center justify-center gap-4 text-lg font-display">
+  <a href="#contexte" class="mnav">Le contexte</a>
+  <a href="#fatigue" class="mnav">La zone de fatigue</a>
+  <a href="#boucle" class="mnav">Le cycle agentique</a>
+  <a href="#gestes" class="mnav">Les trois gestes</a>
+  <a href="#memoire" class="mnav">CLAUDE.md</a>
+  <a href="#corpus" class="mnav">Interroger un corpus</a>
+  <a href="#capitaliser" class="mnav">Capitaliser</a>
+  <a href="#hygiene" class="mnav">Sécurité</a>
+  <a href="#synthese" class="mnav">Synthèse</a>
+  <span class="text-white/30 text-sm mt-4">—</span>
+  <a href="index.html" class="mnav text-white/60">← Revenir aux bases</a>
+</div>
+
+<!-- HERO -->
+<section id="hero" data-theme="dark" class="relative min-h-screen flex items-center px-6 md:px-10 overflow-hidden" style="background:#14110F;color:#fff;">
+  <div class="absolute inset-0" aria-hidden="true">
+    <div class="blob b" style="width:420px;height:420px;top:-120px;right:-60px;"></div>
+    <div class="blob r" style="width:360px;height:360px;bottom:-140px;right:24%;"></div>
+    <div class="blob b" style="width:220px;height:220px;top:40%;right:10%;opacity:.26;"></div>
+  </div>
+  <div class="absolute inset-0" style="background:linear-gradient(90deg,#14110F 28%,rgba(20,17,15,.72) 60%,rgba(20,17,15,.35) 100%);"></div>
+  <div class="relative max-w-5xl mx-auto w-full pt-16">
+    <p class="eyebrow text-redlight mb-6 anim">Niveau avancé · Pour ceux qui l'utilisent déjà tous les jours</p>
+    <h1 class="font-display font-normal leading-[1.0] anim" style="font-size:clamp(2.2rem,5.4vw,4.6rem);">
+      Vous ne pilotez pas<br>une conversation.<br><span class="italic" style="color:#FF5D76;">Vous pilotez un contexte.</span>
+    </h1>
+    <p class="mt-7 text-lg md:text-xl text-white/75 max-w-2xl anim">
+      Le premier guide vous apprend à briefer. Celui-ci va une couche en dessous : <strong class="text-white">ce que Claude a réellement sous les yeux</strong> quand il vous répond, pourquoi ça se dégrade, et les gestes qui reprennent la main.
+    </p>
+    <div class="mt-8 rounded-2xl border-l-4 border-red p-5 max-w-2xl anim" style="background:rgba(255,255,255,.05)">
+      <p class="text-sm text-white/80">L'idée qui porte tout le reste : <strong class="text-white">la qualité de ce que vous obtenez dépend beaucoup moins de la formulation de votre demande que de ce que vous laissez entrer dans le contexte.</strong> Votre métier d'utilisateur avancé n'est pas d'écrire des prompts — c'est de curer un contexte.</p>
+    </div>
+    <div class="mt-9 flex flex-wrap gap-3 anim">
+      <span class="chip border border-white/25 rounded-full px-4 py-2">9 chapitres</span>
+      <span class="chip border border-white/25 rounded-full px-4 py-2">~25 min</span>
+      <span class="chip border border-white/25 rounded-full px-4 py-2">Terminal &amp; application</span>
+    </div>
+    <div class="mt-10 flex flex-wrap items-center gap-5 anim">
+      <a href="#contexte" class="bg-red text-white px-7 py-3.5 rounded-full font-semibold hover:scale-[1.03] transition inline-flex items-center gap-2">Entrer dans le sujet →</a>
+      <a href="index.html" class="border border-white/25 text-white px-7 py-3.5 rounded-full font-semibold hover:bg-white/10 transition">← Revenir aux bases</a>
+    </div>
+  </div>
+</section>
+
+<!-- 01 LE CONTEXTE -->
+<section id="contexte" data-theme="light" class="py-28 md:py-36 px-6 md:px-10 bg-white">
+  <div class="max-w-6xl mx-auto">
+    <p class="eyebrow text-reddark mb-4 anim">01 — L'objet réel</p>
+    <h2 class="font-display text-3xl md:text-5xl anim max-w-3xl">Claude est amnésique. Le contexte est sa seule mémoire.</h2>
+    <p class="mt-4 text-mut max-w-3xl anim">
+      À chaque message que vous envoyez, tout l'échange lui est renvoyé depuis le début — il ne se « souvient » de rien, il relit.
+      Ce paquet renvoyé s'appelle le <strong class="text-ink">contexte</strong>, et ce n'est pas seulement votre conversation : c'est un empilement de six couches, dont vous n'écrivez que la dernière.
+    </p>
+
+    <div class="mt-12 anim">
+      <div class="rounded-2xl border border-line bg-off p-6 md:p-8">
+        <svg class="schema" viewBox="0 0 900 330" role="img" aria-label="Les six couches qui remplissent le contexte à chaque requête : les instructions de l'éditeur, la description des outils, la mémoire, les fichiers injectés, les réponses d'outils, et l'historique de la conversation avec le raisonnement.">
+          <text x="450" y="24" text-anchor="middle" class="sv-lbl" fill="#8a8780">Ce qui est renvoyé au modèle à chaque requête</text>
+          <g>
+            <rect x="70" y="42" width="760" height="36" rx="9" fill="#fff" stroke="#E6E4E0"/>
+            <text x="88" y="65" class="sv-txt" fill="#1A1A1A" font-weight="600">Les instructions de l'éditeur</text>
+            <text x="300" y="65" class="sv-txt" fill="#8a8780">très volumineuses — vous n'y touchez pas</text>
+            <rect x="70" y="84" width="760" height="36" rx="9" fill="#fff" stroke="#E6E4E0"/>
+            <text x="88" y="107" class="sv-txt" fill="#1A1A1A" font-weight="600">La description de chaque outil disponible</text>
+            <text x="360" y="107" class="sv-txt" fill="#8a8780">plus il y a d'outils branchés, plus c'est lourd</text>
+            <rect x="70" y="126" width="760" height="36" rx="9" fill="#EAF1FF" stroke="#195EDD"/>
+            <text x="88" y="149" class="sv-txt" fill="#1A1A1A" font-weight="700">La mémoire du projet</text>
+            <text x="270" y="149" class="sv-txt" fill="#195EDD" font-weight="600">← votre principal levier (chapitre 05)</text>
+            <rect x="70" y="168" width="760" height="36" rx="9" fill="#fff" stroke="#E6E4E0"/>
+            <text x="88" y="191" class="sv-txt" fill="#1A1A1A" font-weight="600">Les fichiers et images que vous avez joints</text>
+            <text x="370" y="191" class="sv-txt" fill="#8a8780">convertis en texte</text>
+            <rect x="70" y="210" width="760" height="36" rx="9" fill="#fff" stroke="#E6E4E0"/>
+            <text x="88" y="233" class="sv-txt" fill="#1A1A1A" font-weight="600">Les réponses des outils</text>
+            <text x="270" y="233" class="sv-txt" fill="#8a8780">pages web lues, fichiers ouverts, résultats de recherche</text>
+            <rect x="70" y="252" width="760" height="36" rx="9" fill="#FFF0F3" stroke="#FF0033"/>
+            <text x="88" y="275" class="sv-txt" fill="#1A1A1A" font-weight="700">L'historique et son raisonnement interne</text>
+            <text x="390" y="275" class="sv-txt" fill="#D10029" font-weight="600">de loin le plus gros poste</text>
+          </g>
+          <text x="450" y="312" text-anchor="middle" class="sv-txt" fill="#5A5A5A">Vous n'écrivez que la dernière ligne — mais les six sont relues à chaque tour.</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="mt-8 grid md:grid-cols-2 gap-5">
+      <div class="rounded-2xl border-l-4 border-red bg-off p-5 text-sm text-mut anim">
+        <strong class="text-ink">La propriété qui coince :</strong> le contexte ne fait que grossir, et on ne peut pas l'éditer chirurgicalement. On ne peut que le <strong class="text-ink">vider, le compacter ou le rembobiner</strong> — c'est tout le chapitre 04.
+      </div>
+      <div class="rounded-2xl border border-line bg-white p-5 text-sm text-mut anim">
+        <strong class="text-ink">Conséquence directe :</strong> raccourcir vos propres phrases pour « économiser » ne sert à rien. Ce qui pèse, c'est ce qu'il lit et ce qu'il pense — pas ce que vous tapez.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 ZONE DE FATIGUE -->
+<section id="fatigue" data-theme="light" class="py-28 md:py-36 px-6 md:px-10 bg-off">
+  <div class="max-w-6xl mx-auto">
+    <p class="eyebrow text-reddark mb-4 anim">02 — La contrainte</p>
+    <h2 class="font-display text-3xl md:text-5xl anim max-w-3xl">Une grande fenêtre n'est pas une invitation à tout y mettre.</h2>
+    <p class="mt-4 text-mut max-w-3xl anim">
+      La capacité de contexte des modèles récents est considérable — de l'ordre du million d'unités de texte pour les plus grands, soit l'équivalent d'une encyclopédie.
+      Ce n'est pas pour autant un espace de stockage : au-delà d'une certaine charge, la qualité du raisonnement décroche. La pertinence de ce que vous mettez dedans prime sur la quantité.
+    </p>
+
+    <div class="mt-12 anim">
+      <div class="rounded-2xl border border-line bg-white p-6 md:p-8">
+        <svg class="schema" viewBox="0 0 900 330" role="img" aria-label="Courbe de la qualité du raisonnement en fonction de la charge du contexte : élevée au début, tolérable ensuite, puis en net déclin.">
+          <rect x="80" y="40" width="290" height="220" fill="#F0FAF4"/>
+          <rect x="370" y="40" width="150" height="220" fill="#FEF9EC"/>
+          <rect x="520" y="40" width="310" height="220" fill="#FFF2F4"/>
+          <line x1="80" y1="260" x2="850" y2="260" stroke="#A9A6A1" stroke-width="1.5"/>
+          <line x1="80" y1="30" x2="80" y2="260" stroke="#A9A6A1" stroke-width="1.5"/>
+          <text x="465" y="300" text-anchor="middle" class="sv-lbl" fill="#8a8780">Charge du contexte →</text>
+          <text x="30" y="150" text-anchor="middle" class="sv-lbl" fill="#8a8780" transform="rotate(-90 30 150)">Qualité →</text>
+          <path d="M80 62 Q 240 58 370 92 Q 500 128 620 195 Q 740 240 850 252" fill="none" stroke="#195EDD" stroke-width="3.5"/>
+          <line x1="370" y1="40" x2="370" y2="260" stroke="#d97706" stroke-dasharray="5 4"/>
+          <line x1="520" y1="40" x2="520" y2="260" stroke="#FF0033" stroke-dasharray="5 4"/>
+          <circle cx="80" cy="62" r="5.5" fill="#195EDD"/>
+          <text x="98" y="54" class="sv-txt" fill="#195EDD" font-weight="600">La première réponse est le sommet</text>
+          <text x="225" y="232" text-anchor="middle" class="sv-txt" fill="#0f9d58" font-weight="700">Il est au mieux</text>
+          <text x="225" y="250" text-anchor="middle" class="sv-lbl" fill="#0f9d58">conversation courte</text>
+          <text x="445" y="232" text-anchor="middle" class="sv-txt" fill="#d97706" font-weight="700">Encore bon</text>
+          <text x="445" y="250" text-anchor="middle" class="sv-lbl" fill="#d97706">ça s'allonge</text>
+          <text x="675" y="232" text-anchor="middle" class="sv-txt" fill="#D10029" font-weight="700">Il perd le fil</text>
+          <text x="675" y="250" text-anchor="middle" class="sv-lbl" fill="#D10029">très long échange</text>
+          <text x="465" y="322" text-anchor="middle" class="sv-txt" fill="#5A5A5A">Le seuil exact dépend du modèle et de la tâche — c'est la pente qui compte, pas le chiffre.</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="mt-8 grid md:grid-cols-3 gap-5">
+      <div class="rounded-2xl border border-line bg-white p-6 anim">
+        <span class="hot">1</span>
+        <h3 class="font-display text-xl mt-3 mb-2">L'erreur se fossilise</h3>
+        <p class="text-sm text-mut">Une approximation acceptée tôt est relue à chaque tour. Répétée assez de fois, elle devient pour lui une donnée acquise — et il la défendra.</p>
+      </div>
+      <div class="rounded-2xl border border-line bg-white p-6 anim">
+        <span class="hot">2</span>
+        <h3 class="font-display text-xl mt-3 mb-2">Vous la repayez</h3>
+        <p class="text-sm text-mut">Tout le contexte est refacturé à chaque message. Une conversation-fleuve consomme donc bien plus qu'elle n'en a l'air, pour un résultat qui se dégrade.</p>
+      </div>
+      <div class="rounded-2xl border border-line bg-white p-6 anim">
+        <span class="hot">3</span>
+        <h3 class="font-display text-xl mt-3 mb-2">Le remède n'est pas la brièveté</h3>
+        <p class="text-sm text-mut">C'est le <strong class="text-ink">découpage</strong>. Une tâche, une conversation. On purge entre deux sujets au lieu d'empiler.</p>
+      </div>
+    </div>
+
+    <div class="mt-6 rounded-2xl border-l-4 border-red bg-white p-5 text-sm text-mut anim max-w-3xl">
+      <strong class="text-ink">Le réflexe qui change tout :</strong> considérez la charge du contexte comme une jauge qui ne remonte jamais toute seule. Dès que vous changez de sujet, elle doit être remise à zéro — sinon vous traînez le sujet précédent dans le suivant.
+    </div>
+  </div>
+</section>
+
+<!-- BAND -->
+<section class="band" data-theme="dark">
+  <div class="bg" aria-hidden="true">
+    <div class="blob b" style="width:340px;height:340px;top:-80px;right:8%;"></div>
+    <div class="blob r" style="width:300px;height:300px;bottom:-110px;right:36%;"></div>
+  </div>
+  <div class="veil"></div>
+  <div class="band-in px-6 md:px-10 max-w-6xl mx-auto">
+    <p class="eyebrow text-redlight anim">Le principe du niveau avancé</p>
+    <p class="font-display text-2xl md:text-4xl text-white max-w-3xl mt-3 anim">Plus d'information ne donne pas de meilleures réponses. <span class="italic" style="color:#FF5D76">La bonne information</span>, si.</p>
+  </div>
+</section>
+
+<!-- 03 LE CYCLE -->
+<section id="boucle" data-theme="light" class="py-28 md:py-36 px-6 md:px-10 bg-white">
+  <div class="max-w-6xl mx-auto">
+    <p class="eyebrow text-reddark mb-4 anim">03 — Le mécanisme</p>
+    <h2 class="font-display text-3xl md:text-5xl anim max-w-3xl">Un agent ne répond pas : il boucle.</h2>
+    <p class="mt-4 text-mut max-w-3xl anim">
+      C'est la différence de fond entre une conversation et un agent. Le second lit la description des outils dont il dispose, décide d'en appeler un, récupère le résultat, réévalue la situation, recommence — jusqu'à considérer la tâche terminée.
+      Comprendre cette boucle explique deux choses : pourquoi la consommation grimpe si vite, et pourquoi la qualité des outils branchés compte autant que celle du modèle.
+    </p>
+
+    <div class="mt-12 anim">
+      <div class="rounded-2xl border border-line bg-off p-6 md:p-8">
+        <svg class="schema" viewBox="0 0 900 270" role="img" aria-label="Le cycle agentique : votre demande arrive au modèle, qui décide d'appeler un outil, reçoit le résultat, et reboucle jusqu'à produire une réponse finale.">
+          <defs><marker id="mkA" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#8a8780"/></marker>
+                <marker id="mkAr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#FF0033"/></marker></defs>
+          <rect x="24" y="106" width="140" height="58" rx="12" fill="#1A1A1A"/>
+          <text x="94" y="141" text-anchor="middle" class="sv-ttl" fill="#fff">Votre demande</text>
+          <line x1="168" y1="135" x2="222" y2="135" stroke="#8a8780" stroke-width="2" marker-end="url(#mkA)"/>
+          <rect x="228" y="96" width="180" height="78" rx="12" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+          <text x="318" y="126" text-anchor="middle" class="sv-ttl" fill="#1A1A1A">Il raisonne</text>
+          <text x="318" y="150" text-anchor="middle" class="sv-txt" fill="#5A5A5A">« de quel outil ai-je besoin ? »</text>
+          <line x1="412" y1="112" x2="500" y2="70" stroke="#8a8780" stroke-width="2" marker-end="url(#mkA)"/>
+          <rect x="506" y="34" width="190" height="58" rx="12" fill="#EAF1FF" stroke="#195EDD"/>
+          <text x="601" y="60" text-anchor="middle" class="sv-txt" fill="#1A1A1A" font-weight="700">Il appelle un outil</text>
+          <text x="601" y="78" text-anchor="middle" class="sv-lbl" fill="#195EDD">lire · chercher · écrire</text>
+          <path d="M696,63 Q 800,135 696,207" fill="none" stroke="#FF0033" stroke-width="2" marker-end="url(#mkAr)"/>
+          <text x="812" y="139" text-anchor="middle" class="sv-lbl" fill="#D10029">le résultat</text>
+          <text x="812" y="155" text-anchor="middle" class="sv-lbl" fill="#D10029">revient</text>
+          <path d="M506,178 Q 400,214 340,178" fill="none" stroke="#FF0033" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mkAr)"/>
+          <rect x="506" y="178" width="190" height="58" rx="12" fill="#F0FAF4" stroke="#0f9d58"/>
+          <text x="601" y="204" text-anchor="middle" class="sv-txt" fill="#1A1A1A" font-weight="700">…ou il conclut</text>
+          <text x="601" y="222" text-anchor="middle" class="sv-lbl" fill="#0f9d58">réponse finale</text>
+          <text x="450" y="262" text-anchor="middle" class="sv-txt" fill="#5A5A5A">La boucle tourne tant que ce n'est pas résolu — et <tspan font-weight="700" fill="#1A1A1A">chaque tour ajoute au contexte</tspan>.</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="mt-8 grid md:grid-cols-2 gap-5">
+      <div class="rounded-2xl border-2 border-ink bg-white p-6 anim">
+        <div class="lbl text-reddark">La conséquence la plus utile</div>
+        <h3 class="font-display text-xl mb-2">Sur un gros fichier, il n'analyse pas — il programme.</h3>
+        <p class="text-sm text-mut">Face à un export de plusieurs milliers de lignes, il ne le lit pas ligne à ligne : il écrit un petit programme qui le traite, puis en lit le résultat. C'est plus fiable qu'une analyse au fil de l'eau, et surtout <strong class="text-ink">rejouable à l'identique</strong> le mois suivant.</p>
+      </div>
+      <div class="rounded-2xl border border-line bg-off p-6 anim">
+        <div class="lbl text-mutd">Ce qu'il faut en tirer</div>
+        <p class="text-sm text-mut">Demandez explicitement le script quand le travail est appelé à se répéter : <em>« traite ce fichier par un script, et garde-le-moi pour la prochaine fois »</em>. Vous passez d'un résultat à un outil.</p>
+        <p class="text-sm text-mut mt-3">Et à l'inverse, ne branchez pas tous les outils disponibles « au cas où » : chaque outil actif occupe de la place dans le contexte avant même d'être utilisé.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 LES TROIS GESTES -->
+<section id="gestes" data-theme="dark" class="darksec py-28 md:py-36 px-6 md:px-10" style="background:#14110F;color:#fff;">
+  <div class="max-w-6xl mx-auto">
+    <p class="eyebrow text-redlight mb-4 anim">04 — La pratique</p>
+    <h2 class="font-display text-3xl md:text-5xl anim max-w-3xl">Trois gestes suffisent à reprendre la main.</h2>
+    <p class="mt-4 text-white/65 max-w-3xl anim">
+      En terminal, ce sont trois commandes. Dans l'application, ce sont trois manipulations équivalentes. Maîtrisez celles-là ; le reste est accessoire.
+    </p>
+
+    <div class="mt-12 grid md:grid-cols-3 gap-5">
+      <div class="rounded-2xl p-6 anim" style="background:rgba(15,157,88,.1);border:1px solid rgba(15,157,88,.4)">
+        <kbd>/clear</kbd>
+        <h3 class="font-display text-xl mt-3 mb-2 text-white">Repartir à zéro</h3>
+        <p class="text-sm text-white/70">Quand le sujet suivant n'a aucun lien avec le précédent. C'est le geste par défaut, et de loin le plus fréquent.</p>
+        <p class="text-xs text-white/45 mt-3 pt-3 border-t border-white/10">Dans l'application : ouvrir une nouvelle conversation.</p>
+      </div>
+      <div class="rounded-2xl p-6 anim" style="background:rgba(217,119,6,.1);border:1px solid rgba(217,119,6,.45)">
+        <kbd>/compact</kbd>
+        <h3 class="font-display text-xl mt-3 mb-2 text-white">Résumer et continuer</h3>
+        <p class="text-sm text-white/70">Quand vous enchaînez sur l'étape suivante du même travail. Il résume l'échange, garde l'essentiel, purge le détail — et vous restez dans le fil.</p>
+        <p class="text-xs text-white/45 mt-3 pt-3 border-t border-white/10">À ne pas répéter en boucle : voir l'avertissement ci-dessous.</p>
+      </div>
+      <div class="rounded-2xl p-6 anim" style="background:rgba(255,0,51,.08);border:1px solid rgba(255,0,51,.4)">
+        <kbd>/rewind</kbd>
+        <h3 class="font-display text-xl mt-3 mb-2 text-white">Annuler une dérive</h3>
+        <p class="text-sm text-white/70">Quand la conversation est partie en vrille, ou qu'une digression est terminée. On rembobine jusqu'à un message précis — au choix la conversation, les fichiers modifiés, ou les deux.</p>
+        <p class="text-xs text-white/45 mt-3 pt-3 border-t border-white/10">Dans l'application : reprendre et modifier un message antérieur.</p>
+      </div>
+    </div>
+
+    <div class="mt-8 grid lg:grid-cols-2 gap-6">
+      <div class="anim">
+        <div class="rounded-2xl p-6 h-full" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="lbl" style="color:rgba(255,255,255,.5)">La règle de fond</div>
+          <p class="font-display text-2xl text-white leading-snug mt-1">Une conversation = une tâche.</p>
+          <p class="text-sm text-white/70 mt-3">Développer une fonctionnalité, mener une analyse, produire un support. Une conversation est <strong class="text-white">éphémère</strong> : elle ne vit pas plusieurs jours et ne traverse pas plusieurs sujets. Ce qui doit durer se met dans la mémoire du projet, pas dans le fil.</p>
+        </div>
+      </div>
+      <div class="anim">
+        <div class="rounded-2xl border-l-4 border-red p-6 h-full" style="background:rgba(255,255,255,.05)">
+          <div class="lbl text-redlight">Le piège du compactage à répétition</div>
+          <p class="text-sm text-white/75 mt-1">Compacter encore et encore produit des résumés de résumés de résumés. À chaque passage, un peu de précision disparaît — et le modèle finit par raisonner sur une caricature de votre travail.</p>
+          <p class="text-sm text-white/75 mt-3">Si vous êtes en plein milieu d'une tâche, mieux vaut pousser jusqu'au bout en acceptant une légère baisse de forme, puis repartir proprement, plutôt que de compacter trois fois de suite.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 CLAUDE.MD -->
+<section id="memoire" data-theme="light" class="py-28 md:py-36 px-6 md:px-10 bg-white">
+  <div class="max-w-6xl mx-auto">
+    <p class="eyebrow text-reddark mb-4 anim">05 — Le levier principal</p>
+    <h2 class="font-display text-3xl md:text-5xl anim max-w-3xl">Donnez une mémoire à votre commis.</h2>
+    <p class="mt-4 text-mut max-w-3xl anim">
+      Le premier guide décrit Claude comme un commis brillant mais qui ne vous connaît pas. Sans mémoire, chaque nouvelle session recrute ce même commis — qui redécouvre tout.
+      Un fichier nommé <code>CLAUDE.md</code>, placé à la racine d'un dossier de projet, est relu au début de <strong class="text-ink">chaque</strong> conversation ouverte dans ce dossier. C'est la fiche de brief que vous contrôlez entièrement.
+    </p>
+
+    <div class="mt-12 grid lg:grid-cols-2 gap-8 items-start">
+      <div class="anim">
+        <div class="lbl text-mutd mb-3">Les quatre règles de rédaction</div>
+        <div class="space-y-2.5">
+          <div class="step flex items-start gap-3"><span class="hot">1</span><span class="text-sm text-mut pt-0.5"><strong class="text-ink">Créez-le vous-même.</strong> Il n'apparaît pas tout seul : c'est à vous de le demander ou de l'écrire.</span></div>
+          <div class="step flex items-start gap-3"><span class="hot">2</span><span class="text-sm text-mut pt-0.5"><strong class="text-ink">N'y mettez que ce qui n'est pas déductible</strong> des fichiers eux-mêmes : l'intention, le pourquoi, les conventions maison, les pièges connus. Décrire ce qu'il peut lire ne sert à rien.</span></div>
+          <div class="step flex items-start gap-3"><span class="hot">3</span><span class="text-sm text-mut pt-0.5"><strong class="text-ink">Un fichier par projet.</strong> Un fichier personnel peut en plus porter vos préférences transverses — langue, format de livrable, façon de nommer.</span></div>
+          <div class="step flex items-start gap-3"><span class="hot">4</span><span class="text-sm text-mut pt-0.5"><strong class="text-ink">Tenez-le à jour.</strong> En fin de session, quand une décision structurante a été prise : « mets à jour le fichier de mémoire avec ce qu'on vient de décider ».</span></div>
+        </div>
+        <div class="mt-6 rounded-2xl border-l-4 border-red bg-off p-5 text-sm text-mut">
+          <strong class="text-ink">Le test qui dit si c'est bien écrit :</strong> donnez-le à un collègue qui arrive sur le projet. S'il peut travailler avec, Claude aussi. S'il lui manque l'essentiel, il vous manquera à vous dans trois mois.
+        </div>
+      </div>
+
+      <div class="anim">
+        <div class="lbl text-mutd mb-3">Un exemple qui tient en quinze lignes</div>
+        <div class="term rounded-xl p-5">
+<pre><span class="m"># CLAUDE.md — Étude qualitative [nom du projet]</span>
+
+<span class="y">## Le contexte</span>
+Entretiens semi-directifs + focus groups, transcrits automatiquement.
+Objectif : analyse structurée par phases, <span class="g">sans synthèse inventée</span>.
+Les clients sont anonymisés par défaut dans tout livrable.
+
+<span class="y">## Les conventions</span>
+- Livrables en Markdown structuré : titres, listes, tableaux.
+- Aucun chiffre non vérifié dans un document diffusé.
+- Nommage des fichiers : verbatim-{projet}-{phase}.md
+
+<span class="y">## Les pièges connus</span>
+- La transcription fragmente les tours de parole : les consolider avant analyse.
+- Ne jamais confondre l'animateur et le répondant.
+- Les monographies sont des interprétations : ne pas les traiter comme des sources.</pre>
+        </div>
+        <p class="text-xs text-mut mt-3">Ce qui fait la valeur de ce fichier, ce sont les trois dernières lignes : des pièges qu'aucune lecture des données ne permettrait de deviner.</p>
+      </div>
+    </div>
+
+    <div class="mt-8 rounded-2xl border-2 border-ink bg-white p-6 text-sm text-mut anim max-w-3xl">
+      <strong class="text-ink">Le meilleur prompt du monde ne compense pas un contexte pauvre.</strong> Si vous ne deviez retenir qu'un geste de ce guide avancé, c'est celui-ci : écrire, une fois, ce que vous réexpliquez à chaque session.
+    </div>
+  </div>
+</section>
+
+<!-- 06 CORPUS -->
+<section id="corpus" data-theme="light" class="py-28 md:py-36 px-6 md:px-10 bg-off">
+  <div class="max-w-6xl mx-auto">
+    <p class="eyebrow text-reddark mb-4 anim">06 — Le cas des grandes bases</p>
+    <h2 class="font-display text-3xl md:text-5xl anim max-w-3xl">Interroger un corpus : quatre approches, une seule bonne réponse le plus souvent.</h2>
+    <p class="mt-4 text-mut max-w-3xl anim">
+      Dès qu'on veut interroger un fonds documentaire — des dizaines d'études, un corpus d'entretiens, une base de méthodes — la tentation est de vouloir « construire un outil ». C'est presque toujours prématuré.
+    </p>
+
+    <div class="mt-12 anim overflow-x-auto">
+      <table class="tbl">
+        <thead><tr><th>Approche</th><th>Principe</th><th>Quand la choisir</th><th>Effort</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Tout donner d'un coup</strong></td>
+            <td>Convertir la base en texte et la fournir directement.</td>
+            <td>Base modeste, questions occasionnelles. Souvent suffisant, et sous-estimé.</td>
+            <td><span class="v v-good">une matinée</span></td>
+          </tr>
+          <tr>
+            <td><strong>Un projet partagé</strong></td>
+            <td>Déposer les fichiers dans un espace de projet : il les indexe et cite ses sources.</td>
+            <td>Base moyenne, usage régulier, travail à plusieurs. <strong>Le meilleur rapport effort / résultat.</strong></td>
+            <td><span class="v v-good">faible</span></td>
+          </tr>
+          <tr>
+            <td><strong>Un dossier de fichiers</strong></td>
+            <td>Des fichiers texte dans un dossier, qu'il fouille par mots-clés à la demande.</td>
+            <td>Peu de fichiers, besoin de contrôle fin et de reproductibilité.</td>
+            <td><span class="v v-warn">moyen</span></td>
+          </tr>
+          <tr>
+            <td><strong>Réentraîner un modèle</strong></td>
+            <td>Spécialiser le modèle sur vos données.</td>
+            <td>Quasiment jamais. Éventuellement pour transmettre une <em>méthode</em>, jamais pour des faits.</td>
+            <td><span class="v v-bad">très élevé</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-8 grid lg:grid-cols-2 gap-6 items-start">
+      <div class="anim">
+        <div class="rounded-2xl border border-line bg-white p-6">
+          <div class="lbl text-mutd mb-3">Comment fonctionne la recherche documentaire</div>
+          <svg class="schema" viewBox="0 0 620 190" role="img" aria-label="Une question déclenche une recherche dans la base, dont les extraits nourrissent la réponse.">
+            <defs><marker id="mkB" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#8a8780"/></marker></defs>
+            <rect x="10" y="72" width="104" height="46" rx="10" fill="#1A1A1A"/>
+            <text x="62" y="100" text-anchor="middle" class="sv-txt" fill="#fff" font-weight="600">La question</text>
+            <line x1="118" y1="95" x2="156" y2="95" stroke="#8a8780" stroke-width="2" marker-end="url(#mkB)"/>
+            <rect x="162" y="66" width="128" height="58" rx="10" fill="#fff" stroke="#1A1A1A" stroke-width="1.5"/>
+            <text x="226" y="90" text-anchor="middle" class="sv-txt" fill="#1A1A1A" font-weight="600">La recherche</text>
+            <text x="226" y="108" text-anchor="middle" class="sv-lbl" fill="#8a8780">trouve les extraits</text>
+            <rect x="162" y="10" width="128" height="40" rx="10" fill="#F7F6F4" stroke="#E6E4E0"/>
+            <text x="226" y="35" text-anchor="middle" class="sv-txt" fill="#5A5A5A">Votre base</text>
+            <line x1="226" y1="66" x2="226" y2="54" stroke="#8a8780" stroke-width="2" marker-end="url(#mkB)"/>
+            <line x1="294" y1="95" x2="332" y2="95" stroke="#8a8780" stroke-width="2" marker-end="url(#mkB)"/>
+            <rect x="338" y="66" width="140" height="58" rx="10" fill="#EAF1FF" stroke="#195EDD"/>
+            <text x="408" y="90" text-anchor="middle" class="sv-txt" fill="#1A1A1A" font-weight="600">La réponse</text>
+            <text x="408" y="108" text-anchor="middle" class="sv-lbl" fill="#195EDD">appuyée sur les extraits</text>
+            <line x1="482" y1="95" x2="518" y2="95" stroke="#8a8780" stroke-width="2" marker-end="url(#mkB)"/>
+            <rect x="524" y="72" width="86" height="46" rx="10" fill="#F0FAF4" stroke="#0f9d58"/>
+            <text x="567" y="100" text-anchor="middle" class="sv-txt" fill="#1A1A1A" font-weight="600">Sourcée</text>
+            <text x="310" y="168" text-anchor="middle" class="sv-txt" fill="#5A5A5A">Toute la qualité se joue dans l'étape du milieu : si la recherche rate le bon passage, la réponse sera fausse avec aplomb.</text>
+          </svg>
+        </div>
+      </div>
+      <div class="anim">
+        <div class="rounded-2xl border-l-4 border-red bg-white border border-line p-6">
+          <div class="lbl text-reddark">Le réflexe le plus souvent oublié</div>
+          <p class="text-sm text-mut mt-1"><strong class="text-ink">Mesurez votre base avant de rêver d'un outil.</strong> « Mille fichiers sur le disque partagé » sonne énorme et se convertit souvent en un volume que Claude avale d'une traite, sans une ligne de code.</p>
+          <p class="text-sm text-mut mt-3">Dans la majorité des cas rencontrés en conseil, un simple <strong class="text-ink">espace de projet partagé</strong> couvre l'essentiel du besoin. Construisez plus lourd seulement une fois que vous aurez constaté, sur des questions réelles, que ça ne suffit pas.</p>
+          <p class="text-sm text-mut mt-3">Et gardez en tête que la recherche documentaire ne supprime pas le risque d'invention : elle le réduit. Exigez toujours les sources.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 CAPITALISER -->
+<section id="capitaliser" data-theme="dark" class="darksec py-28 md:py-36 px-6 md:px-10" style="background:#0f1d33;color:#fff;">
+  <div class="max-w-6xl mx-auto">
+    <p class="eyebrow text-redlight mb-4 anim">07 — Le retour sur investissement</p>
+    <h2 class="font-display text-3xl md:text-5xl anim max-w-3xl">Transformer un coup réussi en actif.</h2>
+    <p class="mt-4 text-white/65 max-w-3xl anim">
+      Une compétence, débarrassée du jargon, c'est <strong class="text-white">un dossier</strong> : un mode d'emploi écrit en français, éventuellement accompagné d'un script. On l'appelle par son nom, et la méthode est rejouée à l'identique.
+      C'est le moyen de ne pas réexpliquer, à chaque nouvelle étude, une démarche que vous avez déjà rodée.
+    </p>
+
+    <div class="mt-12 grid lg:grid-cols-2 gap-6">
+      <div class="anim">
+        <div class="rounded-2xl p-6 h-full" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="lbl" style="color:rgba(255,255,255,.5)">Le geste de sauvegarde</div>
+          <p class="text-sm text-white/70">Quand une analyse a bien fonctionné, ne fermez pas la fenêtre. Demandez la documentation qui permettra de la rejouer :</p>
+          <div class="promptbox rounded-xl p-4 mt-4" style="background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12)">
+            <div class="text-xs font-mono text-white/40 mb-2">PROMPT</div>
+            <p class="text-sm font-mono leading-relaxed text-white/90">Cette méthode a bien fonctionné. Écris le mode d'emploi qui permettrait de la rejouer sur une prochaine étude sans que j'aie à tout réexpliquer : les entrées attendues, les étapes, les points de vigilance, et ce qu'il ne faut surtout pas faire.</p>
+            <button class="copybtn absolute top-3 right-3 text-xs border border-white/20 rounded-md px-2 py-1 bg-white/10 text-white">Copier</button>
+          </div>
+          <p class="text-xs text-white/50 mt-3">Précisez toujours <em>à quoi servira</em> le document — méthode, spécification, note de cadrage. Il l'écrira nettement mieux.</p>
+        </div>
+      </div>
+      <div class="anim">
+        <div class="rounded-2xl p-6 h-full" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="lbl" style="color:rgba(255,255,255,.5)">Comment repérer un bon candidat</div>
+          <p class="text-sm text-white/70 mb-4">La règle est mécanique : <strong class="text-white">toute tâche que vous refaites au moins trois fois</strong> mérite d'être capitalisée. Quelques exemples typiques dans nos métiers :</p>
+          <div class="space-y-2.5">
+            <div class="flex gap-3"><span class="hot">1</span><span class="text-sm text-white/70">Passer d'un lot de transcriptions brutes à une analyse structurée par phases.</span></div>
+            <div class="flex gap-3"><span class="hot">2</span><span class="text-sm text-white/70">Produire un support à la charte maison à partir d'un texte de synthèse.</span></div>
+            <div class="flex gap-3"><span class="hot">3</span><span class="text-sm text-white/70">Le point hebdomadaire : recharger celui de la semaine passée avant d'écrire le suivant.</span></div>
+            <div class="flex gap-3"><span class="hot">4</span><span class="text-sm text-white/70">Le contrôle qualité d'un livrable avant envoi, selon une grille toujours identique.</span></div>
+          </div>
+          <div class="mt-5 rounded-xl border-l-4 border-red p-4 text-sm text-white/75" style="background:rgba(255,255,255,.05)">
+            C'est le moment où la maîtrise de l'outil cesse d'être une compétence personnelle pour devenir un <strong class="text-white">actif transmissible</strong> — quelqu'un d'autre peut rejouer votre méthode.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 HYGIÈNE -->
+<section id="hygiene" data-theme="light" class="py-28 md:py-36 px-6 md:px-10 bg-white">
+  <div class="max-w-6xl mx-auto">
+    <p class="eyebrow text-reddark mb-4 anim">08 — L'hygiène</p>
+    <h2 class="font-display text-3xl md:text-5xl anim max-w-3xl">Le contexte est aussi une surface d'attaque.</h2>
+    <p class="mt-4 text-mut max-w-3xl anim">
+      Quand vous ouvrez Claude dans un dossier, il peut en lire les fichiers. Si l'un d'eux contient une instruction cachée qui s'adresse à lui plutôt qu'à vous, elle entre dans le contexte au même titre que le reste.
+      C'est la même mécanique que sur le web, décrite dans le premier guide — mais ici, elle porte sur vos propres fichiers.
+    </p>
+
+    <div class="mt-12 grid lg:grid-cols-2 gap-6 items-start">
+      <div class="anim">
+        <div class="rounded-2xl border-2 border-ink bg-white p-7">
+          <div class="lbl text-reddark">La question à se poser avant d'ouvrir un dossier</div>
+          <p class="font-display text-2xl leading-snug mt-1 mb-3">« Est-ce que je fais confiance à tout ce qu'il y a là-dedans ? »</p>
+          <p class="text-sm text-mut">Un dossier qui ne contient que votre travail : aucun souci. Un dossier qui contient des fichiers reçus de l'extérieur, récupérés en ligne ou transmis par un tiers : à traiter avec la même prudence qu'une pièce jointe inattendue.</p>
+        </div>
+      </div>
+      <div class="anim">
+        <div class="rounded-2xl border border-line bg-off p-7">
+          <div class="lbl text-mutd mb-3">Les cinq règles qui suffisent</div>
+          <div class="space-y-2.5 text-sm text-mut">
+            <div class="flex gap-3"><span class="font-mono text-xs text-reddark w-6 flex-none pt-0.5">01</span><span><strong class="text-ink">Aucun secret en clair.</strong> Pas de clé, de jeton ni de mot de passe collé dans une conversation ou enregistré dans un dossier de travail.</span></div>
+            <div class="flex gap-3"><span class="font-mono text-xs text-reddark w-6 flex-none pt-0.5">02</span><span><strong class="text-ink">Travaillez dans un dossier dédié</strong> plutôt que de lui ouvrir tout votre disque. Le périmètre le plus étroit qui permette la tâche.</span></div>
+            <div class="flex gap-3"><span class="font-mono text-xs text-reddark w-6 flex-none pt-0.5">03</span><span><strong class="text-ink">Anonymisez avant de diffuser.</strong> Les noms de clients et les données identifiantes n'ont rien à faire dans un document qui sortira de l'entreprise.</span></div>
+            <div class="flex gap-3"><span class="font-mono text-xs text-reddark w-6 flex-none pt-0.5">04</span><span><strong class="text-ink">Avant de publier quoi que ce soit</strong>, relisez ce qui part — pas seulement la dernière version, mais tout ce que le dossier contient.</span></div>
+            <div class="flex gap-3"><span class="font-mono text-xs text-reddark w-6 flex-none pt-0.5">05</span><span><strong class="text-ink">Une action inattendue est un signal.</strong> S'il propose quelque chose que vous n'avez pas demandé, arrêtez-vous et regardez d'où vient l'idée.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 rounded-2xl border-l-4 border-red bg-off p-5 text-sm text-mut anim max-w-3xl">
+      <strong class="text-ink">Ce qui relie ce chapitre à tous les autres :</strong> curer son contexte n'est pas seulement une question de performance. C'est aussi la principale mesure de sécurité à votre portée. Moins il lit de choses que vous n'avez pas choisies, moins la question se pose.
+    </div>
+  </div>
+</section>
+
+<!-- 09 SYNTHÈSE -->
+<section id="synthese" data-theme="dark" class="darksec py-28 md:py-36 px-6 md:px-10" style="background:#14110F;color:#fff;">
+  <div class="max-w-5xl mx-auto">
+    <p class="eyebrow text-redlight mb-4 anim">09 — À retenir</p>
+    <h2 class="font-display text-3xl md:text-5xl anim">Cinq idées, et quatre gestes pour demain.</h2>
+
+    <div class="mt-12 grid md:grid-cols-2 gap-6">
+      <div class="rounded-2xl p-6 anim" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+        <div class="lbl" style="color:rgba(255,255,255,.5)">Les cinq idées</div>
+        <div class="space-y-3 mt-3">
+          <div class="flex gap-3"><span class="hot">1</span><span class="text-sm text-white/75">Vous pilotez un <strong class="text-white">contexte</strong>, pas une conversation. Votre travail : décider ce qui y entre et ce qui en sort.</span></div>
+          <div class="flex gap-3"><span class="hot">2</span><span class="text-sm text-white/75">Au-delà d'une certaine charge, il <strong class="text-white">perd en qualité</strong>. La première réponse est le sommet.</span></div>
+          <div class="flex gap-3"><span class="hot">3</span><span class="text-sm text-white/75"><strong class="text-white">Une conversation, une tâche.</strong> On vide par défaut, on compacte si c'est la suite, on rembobine en cas de dérive.</span></div>
+          <div class="flex gap-3"><span class="hot">4</span><span class="text-sm text-white/75">Écrivez vos fichiers de <strong class="text-white">mémoire de projet</strong>. Vous briefez une fois pour toutes.</span></div>
+          <div class="flex gap-3"><span class="hot">5</span><span class="text-sm text-white/75">Ce que vous répétez devient une <strong class="text-white">compétence réutilisable</strong> — et donc transmissible.</span></div>
+        </div>
+      </div>
+      <div class="rounded-2xl p-6 anim" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+        <div class="lbl" style="color:rgba(255,255,255,.5)">Par quoi commencer</div>
+        <div id="ccB" class="mt-3"></div>
+        <div class="ckbar"><i id="ccI"></i></div>
+        <p class="text-xs text-white/50" id="ccT"></p>
+      </div>
+    </div>
+
+    <div class="mt-8 rounded-2xl border-l-4 border-red p-6 anim" style="background:rgba(255,255,255,.05)">
+      <div class="lbl text-redlight">Le fil rouge des deux guides</div>
+      <p class="font-display text-xl md:text-2xl text-white leading-snug mt-1">Le premier vous apprend à donner la bonne consigne. Celui-ci vous apprend à lui donner le bon <span class="italic" style="color:#FF5D76">terrain</span> pour l'exécuter.</p>
+      <p class="text-sm text-white/70 mt-4">Les deux sont nécessaires, et le second est celui qu'on saute le plus souvent : on soigne sa formulation pendant dix minutes, dans une conversation encombrée où aucune formulation ne peut plus rien sauver.</p>
+      <div class="mt-5"><a href="index.html" class="border border-white/25 text-white px-6 py-3 rounded-full font-semibold hover:bg-white/10 transition inline-block text-sm">← Revoir les bases</a></div>
+    </div>
+  </div>
+
+  <footer class="max-w-6xl mx-auto mt-20 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
+    <span>© Exoflow — Formation interne · niveau avancé</span>
+    <span class="font-mono text-xs">Les seuils chiffrés sont des ordres de grandeur observés, pas des valeurs officielles.</span>
+  </footer>
+</section>
+
+<script>
+const prog=document.getElementById('navprog');
+addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
+
+const header=document.getElementById('header');
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){const d=e.target.dataset.theme==='dark';document.body.dataset.dark=d?'1':'0';header.style.color=d?'#fff':'#1A1A1A';}});},{rootMargin:'-10% 0px -85% 0px'});
+document.querySelectorAll('section[data-theme]').forEach(s=>io.observe(s));
+
+const anims=[...document.querySelectorAll('.anim')];
+if('IntersectionObserver' in window){const ro=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});anims.forEach(el=>ro.observe(el));}else{anims.forEach(el=>el.classList.add('in'));}
+setTimeout(()=>anims.forEach(el=>el.classList.add('in')),2500);
+
+document.querySelectorAll('.copybtn').forEach(btn=>{btn.addEventListener('click',()=>{const src=btn.parentElement.querySelector('p, pre');const txt=src?src.innerText:'';
+ const done=()=>{const o=btn.textContent;btn.textContent='\u2713 Copié';btn.classList.add('copied');setTimeout(()=>{btn.textContent=o;btn.classList.remove('copied');},1400);};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>done());}
+ else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();done();}});});
+
+const sections=[...document.querySelectorAll('section:not(.band)')];
+let curSec=0;
+const hud=document.getElementById('hudCount');
+function updHud(){if(hud)hud.textContent=(curSec+1)+' / '+sections.length;}
+function exportPdf(){setTimeout(()=>window.print(),200);}
+document.getElementById('pdfBtn').addEventListener('click',exportPdf);
+const presentBtn=document.getElementById('presentBtn');
+presentBtn.addEventListener('click',()=>{
+  if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();document.body.classList.add('presenter');const i=sections.map((s,idx)=>[idx,s.getBoundingClientRect().top]).filter(x=>x[1]<=10).pop();curSec=i?i[0]:0;updHud();presentBtn.textContent='\u2715 Quitter';}
+  else{document.exitFullscreen&&document.exitFullscreen();}
+});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.body.classList.remove('presenter');presentBtn.textContent='\u25b6 Présenter';}});
+addEventListener('keydown',e=>{
+  if(!document.body.classList.contains('presenter'))return;
+  const t=(e.target.tagName||'').toLowerCase();
+  if(t==='input'||t==='textarea'||t==='select')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();curSec=Math.min(sections.length-1,curSec+1);sections[curSec].scrollIntoView({behavior:'smooth'});updHud();}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();curSec=Math.max(0,curSec-1);sections[curSec].scrollIntoView({behavior:'smooth'});updHud();}
+  if(e.key==='Home'){e.preventDefault();curSec=0;sections[0].scrollIntoView({behavior:'smooth'});updHud();}
+  if(e.key==='End'){e.preventDefault();curSec=sections.length-1;sections[curSec].scrollIntoView({behavior:'smooth'});updHud();}
+});
+
+const navLinks=[...document.querySelectorAll('.nav-link')];
+const navMap={};navLinks.forEach(a=>navMap[a.getAttribute('href')]=a);
+const actObs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){const id='#'+e.target.id;navLinks.forEach(a=>a.classList.remove('active'));if(navMap[id])navMap[id].classList.add('active');}});},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>actObs.observe(s));
+
+const mb=document.getElementById('menuBtn'),mm=document.getElementById('mobileMenu');
+mb.addEventListener('click',()=>{const o=mm.classList.toggle('flex');mm.classList.toggle('hidden',!o);mb.textContent=o?'\u2715':'\u2630';});
+document.querySelectorAll('.mnav').forEach(a=>a.addEventListener('click',()=>{mm.classList.add('hidden');mm.classList.remove('flex');mb.textContent='\u2630';}));
+
+/* checklist « par quoi commencer » */
+const CC=["Écrire un fichier de mémoire pour mon projet en cours",
+ "Prendre le réflexe de repartir d'une conversation neuve entre deux sujets",
+ "Repérer une tâche que je refais souvent, et la faire documenter",
+ "Vérifier dans quel dossier je lance Claude, et ce qu'il contient"];
+function ccGet(i){try{return localStorage.getItem('cc-ck-'+i)==='1';}catch(e){return false;}}
+function ccSet(i,v){try{localStorage.setItem('cc-ck-'+i,v?'1':'0');}catch(e){}}
+function ccRender(){
+ const B=document.getElementById('ccB'); if(!B)return;
+ B.innerHTML=CC.map((t,i)=>`<div class="ckrow${ccGet(i)?' on':''}" data-i="${i}" role="checkbox" tabindex="0" aria-checked="${ccGet(i)}"><span class="ckbx">\u2713</span><span class="cktx">${t}</span></div>`).join('');
+ B.querySelectorAll('.ckrow').forEach(r=>{
+  const go=()=>{const i=+r.dataset.i;ccSet(i,!ccGet(i));ccRender();};
+  r.addEventListener('click',go);
+  r.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();go();}});});
+ const n=CC.filter((_,i)=>ccGet(i)).length;
+ document.getElementById('ccI').style.width=(n/CC.length*100)+'%';
+ document.getElementById('ccT').textContent=n===CC.length?"Tout est lancé. C'est le bon rythme.":n+" sur "+CC.length+" engagé"+(n>1?"s":"")+".";
+}
+ccRender();
+</script>
+</body>
+</html>
