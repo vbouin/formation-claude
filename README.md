@@ -45,7 +45,7 @@ Pour ceux qui l'utilisent déjà quotidiennement. Le sujet n'est plus la consign
 - **Le sélecteur de moteur** — quatre questions, une recommandation de modèle et de niveau d'effort.
 - **Le générateur de brief** — un formulaire en cinq champs qui assemble une consigne prête à coller.
 - **Le catalogue de cas d'usage** — des prompts éprouvés, filtrables par famille de tâche.
-- **Le quiz de validation** — huit questions pour vérifier ce qui est acquis.
+- **Le quiz de validation** — douze questions pour vérifier ce qui est acquis.
 - **La checklist** — cochable, mémorisée dans le navigateur.
 
 ## Technique
