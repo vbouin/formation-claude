@@ -320,6 +320,12 @@
   body.scrolled #header::before { opacity:1; }
   #header > * { position:relative; z-index:1; }
   @media print { #header::before { display:none; } }
+
+  /* le menu mobile : « bg-paper/96 » n'est pas généré par Tailwind CDN,
+     l'overlay restait transparent et illisible */
+  #mobileMenu { background:#14110F; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    overflow-y:auto; padding:84px 22px 40px; }
+  #mobileMenu .mnav { padding:6px 0; }
 </style>
 </head>
 <body data-dark="1">
@@ -1790,6 +1796,13 @@ const DOCS=[
  {t:"Cowork — la documentation", u:"https://claude.com/docs/cowork/overview"},
  {t:"Utiliser Cowork sans risque", u:"https://support.claude.com/en/articles/13364135-use-claude-cowork-safely"},
  {t:"Utiliser l'extension navigateur sereinement", u:"https://support.claude.com/en/articles/12902428-use-claude-in-chrome-safely"},
+ {t:"Taille du contexte selon l'offre", u:"https://support.claude.com/en/articles/8606394-how-large-is-the-context-window-on-paid-claude-plans"},
+ {t:"Claude 101 — le cours d'entrée (2 h 30)", u:"https://academy.claude.com/courses/claude-101"},
+ {t:"Découvrir Cowork (2 h 30)", u:"https://academy.claude.com/courses/introduction-to-claude-cowork"},
+ {t:"Capacités et limites des modèles (3 h 30)", u:"https://academy.claude.com/courses/ai-capabilities-and-limitations"},
+ {t:"Introduction aux compétences (1 h)", u:"https://academy.claude.com/courses/introduction-to-agent-skills"},
+ {t:"Les compétences publiées par Anthropic", u:"https://github.com/anthropics/skills"},
+ {t:"Tutoriel de prompting — version tableur", u:"https://docs.google.com/spreadsheets/d/19jzLgRruG9kjUQNKtCg1ZjdD6l6weA6qRXG5zLIAhC8"},
 ];
 function docRender(){
  const D=document.getElementById('docLinks'); if(!D)return;

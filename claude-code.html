@@ -356,6 +356,12 @@
   body.scrolled #header::before { opacity:1; }
   #header > * { position:relative; z-index:1; }
   @media print { #header::before { display:none; } }
+
+  /* le menu mobile : « bg-paper/96 » n'est pas généré par Tailwind CDN,
+     l'overlay restait transparent et illisible */
+  #mobileMenu { background:#14110F; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    overflow-y:auto; padding:84px 22px 40px; }
+  #mobileMenu .mnav { padding:6px 0; }
 </style>
 </head>
 <body data-dark="1">
@@ -633,6 +639,12 @@
       En terminal, ce sont trois commandes. Dans l'application, ce sont trois manipulations équivalentes. Maîtrisez celles-là ; le reste est accessoire.
     </p>
 
+    <div class="mt-8 rounded-2xl border-l-4 border-red p-6 anim max-w-3xl" style="background:rgba(255,255,255,.05)">
+      <div class="lbl text-redlight">La phrase qui ouvre le guide officiel</div>
+      <p class="font-display text-xl md:text-2xl text-white leading-snug mt-1">« La plupart des bonnes pratiques découlent d'une seule contrainte : la fenêtre de contexte se remplit vite, et les performances se dégradent à mesure qu'elle se remplit. »</p>
+      <p class="text-sm text-white/60 mt-3">Tout ce chapitre n'est que la conséquence pratique de cette phrase.</p>
+    </div>
+
     <div class="mt-12 grid md:grid-cols-3 gap-5">
       <div class="rounded-2xl p-6 anim" style="background:rgba(15,157,88,.1);border:1px solid rgba(15,157,88,.4)">
         <kbd>/clear</kbd>
@@ -667,7 +679,51 @@
           <div class="lbl text-redlight">Le piège du compactage à répétition</div>
           <p class="text-sm text-white/75 mt-1">Compacter encore et encore produit des résumés de résumés de résumés. À chaque passage, un peu de précision disparaît — et le modèle finit par raisonner sur une caricature de votre travail.</p>
           <p class="text-sm text-white/75 mt-3">Si vous êtes en plein milieu d'une tâche, mieux vaut pousser jusqu'au bout en acceptant une légère baisse de forme, puis repartir proprement, plutôt que de compacter trois fois de suite.</p>
+          <p class="text-sm text-white/75 mt-3">À noter : compacter <em>coûte</em>, puisqu'il faut relire toute la conversation pour la résumer. Repartir à zéro, non.</p>
         </div>
+      </div>
+    </div>
+
+    <!-- LA RÈGLE DES DEUX CORRECTIONS -->
+    <div class="mt-10 rounded-2xl p-7 anim" style="background:rgba(255,0,51,.08);border:1px solid rgba(255,0,51,.35)">
+      <div class="lbl text-redlight">La seule règle chiffrée qui soit officielle</div>
+      <p class="font-display text-xl md:text-2xl text-white leading-snug mt-1">Si vous avez corrigé Claude <span class="italic" style="color:#FF5D76">deux fois sur le même point</span> dans une session, arrêtez de corriger.</p>
+      <p class="text-sm text-white/75 mt-3 max-w-3xl">Le contexte est désormais encombré des approches qui ont échoué — et il les relit à chaque tour. Repartez d'une conversation neuve, avec un meilleur brief nourri de ce que vous venez d'apprendre. C'est la recommandation officielle, mot pour mot.</p>
+    </div>
+
+    <!-- LES AUTRES COMMANDES -->
+    <div class="mt-10 anim">
+      <div class="lbl mb-3" style="color:rgba(255,255,255,.5)">Cinq autres commandes qui valent d'être connues</div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <kbd>/context</kbd>
+          <p class="text-sm text-white/70 mt-3">Affiche ce qui occupe votre contexte, sous forme de grille colorée, avec des suggestions d'allègement. <strong class="text-white">La commande à taper quand vous sentez que ça patine.</strong></p>
+        </div>
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <kbd>/btw</kbd>
+          <p class="text-sm text-white/70 mt-3">Pose une question annexe <strong class="text-white">sans l'ajouter à la conversation</strong>. Vérifier un détail sans polluer le fil en cours : exactement l'esprit de ce guide.</p>
+        </div>
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <kbd>/usage</kbd>
+          <p class="text-sm text-white/70 mt-3">Votre consommation réelle. Signale les comportements qui pèsent lourd — contextes trop longs, relectures inutiles.</p>
+        </div>
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <kbd>/memory</kbd>
+          <p class="text-sm text-white/70 mt-3">Ouvre et modifie les fichiers de mémoire du projet, sans quitter la conversation.</p>
+        </div>
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <kbd>/init</kbd>
+          <p class="text-sm text-white/70 mt-3">Génère un premier fichier de mémoire à partir de ce qu'il trouve dans le dossier. Le point de départ du chapitre suivant.</p>
+        </div>
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="lbl" style="color:rgba(255,255,255,.5)">Bon à savoir</div>
+          <p class="text-sm text-white/70">Dans l'application, ces commandes n'existent pas telles quelles — mais les gestes équivalents, si. Le tableau de bord d'usage remplace <kbd style="font-size:.7rem">/usage</kbd>, et une nouvelle conversation remplace <kbd style="font-size:.7rem">/clear</kbd>.</p>
+        </div>
+      </div>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a class="doclink" href="https://code.claude.com/docs/en/commands" target="_blank" rel="noopener noreferrer">Toutes les commandes</a>
+        <a class="doclink" href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener noreferrer">Les bonnes pratiques officielles</a>
+        <a class="doclink" href="https://code.claude.com/docs/en/context-window" target="_blank" rel="noopener noreferrer">Explorer sa fenêtre de contexte</a>
       </div>
     </div>
   </div>
@@ -717,6 +773,28 @@ Ce que le livrable doit produire comme effet — <span class="g">l'intention, pa
 - [Les sources à privilégier, et celles à écarter.]</pre>
         </div>
         <p class="text-xs text-mut mt-3">Ce qui fait la valeur du fichier, c'est la dernière section. Le reste, il peut le déduire ; les pièges, non — ce sont eux qui vous ont coûté du temps la première fois.</p>
+      </div>
+    </div>
+
+    <div class="mt-12 grid lg:grid-cols-2 gap-6 anim">
+      <div class="rounded-2xl border border-line bg-off p-7">
+        <div class="lbl text-mutd mb-3">Quatre niveaux, qui s'additionnent</div>
+        <p class="text-sm text-mut mb-4">Ces fichiers ne se remplacent pas : ils se <strong class="text-ink">cumulent</strong>, du plus général au plus précis. C'est ce qui permet d'avoir des préférences valables partout et des règles propres à un dossier.</p>
+        <div class="space-y-2.5">
+          <div class="flex gap-3"><span class="font-mono text-xs text-mutd w-20 flex-none pt-0.5">Machine</span><span class="text-sm text-mut">Posé par le service informatique, pour toute l'organisation.</span></div>
+          <div class="flex gap-3"><span class="font-mono text-xs text-mutd w-20 flex-none pt-0.5">Vous</span><span class="text-sm text-mut">Vos préférences transverses : langue, format de livrable, ton. Valables sur tous vos projets.</span></div>
+          <div class="flex gap-3"><span class="font-mono text-xs text-reddark w-20 flex-none pt-0.5 font-bold">Projet</span><span class="text-sm text-mut"><strong class="text-ink">Celui qui compte pour vous.</strong> À la racine du dossier, partagé avec l'équipe.</span></div>
+          <div class="flex gap-3"><span class="font-mono text-xs text-mutd w-20 flex-none pt-0.5">Local</span><span class="text-sm text-mut">Vos notes personnelles sur ce projet, que vous ne partagez pas.</span></div>
+        </div>
+      </div>
+      <div class="rounded-2xl border-2 border-ink bg-white p-7">
+        <div class="lbl text-reddark mb-3">Deux règles officielles à retenir</div>
+        <p class="text-sm text-mut"><strong class="text-ink">Visez moins de 200 lignes.</strong> Au-delà, le fichier coûte plus qu'il ne rapporte — et il est relu à chaque session.</p>
+        <p class="text-sm text-mut mt-4"><strong class="text-ink">Le test pour chaque ligne :</strong> « est-ce que la supprimer ferait faire une erreur à Claude ? » Si la réponse est non, coupez.</p>
+        <p class="text-sm text-mut mt-4">Corollaire souvent ignoré : <strong class="text-ink">si vous soulignez dix choses, aucune ne ressort.</strong> Un fichier de mémoire où tout est en gras et en majuscules ne hiérarchise plus rien.</p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <a class="doclink" href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener noreferrer">La mémoire, en détail</a>
+        </div>
       </div>
     </div>
 
@@ -844,6 +922,63 @@ Ce que le livrable doit produire comme effet — <span class="g">l'intention, pa
         </div>
       </div>
     </div>
+
+    <!-- LES COMPÉTENCES OFFICIELLES -->
+    <div class="mt-14 anim">
+      <div class="lbl mb-2" style="color:rgba(255,255,255,.5)">Avant d'écrire les vôtres</div>
+      <h3 class="font-display text-2xl md:text-3xl text-white mb-3">Anthropic en publie une vingtaine, en libre accès.</h3>
+      <p class="text-sm text-white/65 max-w-3xl mb-6">
+        Elles vivent dans un dépôt public. Quatre d'entre elles méritent d'être installées avant toute autre chose : ce sont celles qui font passer Claude de « producteur de texte » à <strong class="text-white">producteur de livrables</strong>.
+      </p>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="rounded-2xl p-6" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15)">
+          <div class="flex items-baseline gap-3 mb-2"><code style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff">pptx</code><span class="lbl" style="color:rgba(255,255,255,.4)">présentations</span></div>
+          <p class="text-sm text-white/70">Produit un vrai fichier de présentation — en respectant un modèle imposé, ses gabarits et ses notes de présentateur. <strong class="text-white">Elle sait aussi lire</strong> : donnez-lui le support d'un client pour en extraire le contenu et le confronter à vos données.</p>
+        </div>
+        <div class="rounded-2xl p-6" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15)">
+          <div class="flex items-baseline gap-3 mb-2"><code style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff">xlsx</code><span class="lbl" style="color:rgba(255,255,255,.4)">tableurs</span></div>
+          <p class="text-sm text-white/70">Ouvre, répare et restructure un tableur — y compris les exports sales : en-têtes sur trois lignes, cellules fusionnées, colonnes non codées. <strong class="text-white">La réponse à « je passe deux jours à remettre le fichier d'aplomb ».</strong></p>
+        </div>
+        <div class="rounded-2xl p-6" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15)">
+          <div class="flex items-baseline gap-3 mb-2"><code style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff">docx</code><span class="lbl" style="color:rgba(255,255,255,.4)">documents</span></div>
+          <p class="text-sm text-white/70">Sommaire automatique, en-têtes, pagination. Le vrai différenciateur : elle gère <strong class="text-white">les commentaires et le suivi des modifications</strong> — donc elle peut lire les retours d'un relecteur et les traiter un par un.</p>
+        </div>
+        <div class="rounded-2xl p-6" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15)">
+          <div class="flex items-baseline gap-3 mb-2"><code style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff">pdf</code><span class="lbl" style="color:rgba(255,255,255,.4)">documents figés</span></div>
+          <p class="text-sm text-white/70">Extrait le texte et les tableaux, fusionne, découpe, filigrane — et <strong class="text-white">reconnaît le texte des documents scannés</strong>. Le cahier des charges de 120 pages devient exploitable.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid md:grid-cols-3 gap-4">
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="lbl" style="color:rgba(255,255,255,.5)">Le gabarit de charte</div>
+          <p class="text-sm text-white/70 mt-1">Une compétence d'exemple encode couleurs, typographie et usage du logo. C'est le modèle exact à dupliquer pour que vos livrables cessent de ressembler à des livrables générés.</p>
+          <a class="doclink mt-3" href="https://github.com/anthropics/skills/tree/main/skills/brand-guidelines" target="_blank" rel="noopener noreferrer">Voir le gabarit</a>
+        </div>
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="lbl" style="color:rgba(255,255,255,.5)">La co-écriture cadrée</div>
+          <p class="text-sm text-white/70 mt-1">La seule qui structure une <em>méthode</em> plutôt qu'un format : recueil du contexte, puis rédaction section par section avec validation. Transposable telle quelle à une note de synthèse.</p>
+          <a class="doclink mt-3" href="https://github.com/anthropics/skills/tree/main/skills/doc-coauthoring" target="_blank" rel="noopener noreferrer">Voir la méthode</a>
+        </div>
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="lbl" style="color:rgba(255,255,255,.5)">Le méta-outil</div>
+          <p class="text-sm text-white/70 mt-1">Une compétence qui aide à créer, tester et corriger les vôtres — notamment leur description, qui détermine si elles se déclenchent au bon moment.</p>
+          <a class="doclink mt-3" href="https://github.com/anthropics/skills" target="_blank" rel="noopener noreferrer">Le dépôt complet</a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid md:grid-cols-2 gap-4">
+        <div class="rounded-2xl border-l-4 border-red p-5 text-sm text-white/75" style="background:rgba(255,255,255,.05)">
+          <strong class="text-white">Deux points de vigilance avant d'installer.</strong>
+          <p class="mt-2">Les quatre compétences documents sont sous <strong class="text-white">licence propriétaire</strong> — à vérifier si vous intervenez chez un client. Et le dépôt précise lui-même que ses exemples sont fournis à titre pédagogique : testez avant de vous y appuyer pour un livrable critique.</p>
+        </div>
+        <div class="rounded-2xl p-5 text-sm text-white/75" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <strong class="text-white">Une compétence ne coûte presque rien tant qu'elle ne sert pas.</strong>
+          <p class="mt-2">Environ une centaine d'unités de texte au démarrage — seulement son nom et sa description. C'est le mécanisme décrit au chapitre 02 du premier guide : vous pouvez en activer beaucoup sans ralentir quoi que ce soit.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -907,6 +1042,64 @@ Ce que le livrable doit produire comme effet — <span class="g">l'intention, pa
         <div id="ccB" class="mt-3"></div>
         <div class="ckbar"><i id="ccI"></i></div>
         <p class="text-xs text-white/50" id="ccT"></p>
+      </div>
+    </div>
+
+    <!-- POUR ALLER PLUS LOIN -->
+    <div class="mt-10 anim">
+      <div class="lbl" style="color:rgba(255,255,255,.5)">Pour aller plus loin — les ressources officielles</div>
+      <h3 class="font-display text-2xl text-white mt-1 mb-2">Ce qui vaut réellement votre temps</h3>
+      <p class="text-sm text-white/65 max-w-3xl mb-6">Anthropic publie beaucoup. Voici ce qui est utile à quelqu'un qui n'écrit pas de code, avec le temps à y consacrer.</p>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="flex items-baseline justify-between gap-3 mb-1">
+            <span class="font-display text-lg text-white">Les bonnes pratiques Claude Code</span>
+            <span class="chip" style="color:rgba(255,255,255,.45)">lecture</span>
+          </div>
+          <p class="text-sm text-white/70">Le seul document qui explique <em>pourquoi</em> la qualité se dégrade en session longue. Les sections sur la gestion de session et les pièges classiques se lisent sans une ligne de code.</p>
+          <a class="doclink mt-3" href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener noreferrer">Ouvrir</a>
+        </div>
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="flex items-baseline justify-between gap-3 mb-1">
+            <span class="font-display text-lg text-white">Explorer sa fenêtre de contexte</span>
+            <span class="chip" style="color:rgba(255,255,255,.45)">interactif</span>
+          </div>
+          <p class="text-sm text-white/70">Une simulation qui montre ce qui remplit le contexte, minute par minute. C'est la ressource qui fait <em>comprendre</em> le chapitre 02 plutôt que de l'admettre.</p>
+          <a class="doclink mt-3" href="https://code.claude.com/docs/en/context-window" target="_blank" rel="noopener noreferrer">Ouvrir</a>
+        </div>
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="flex items-baseline justify-between gap-3 mb-1">
+            <span class="font-display text-lg text-white">Introduction aux compétences</span>
+            <span class="chip" style="color:rgba(255,255,255,.45)">1 h</span>
+          </div>
+          <p class="text-sm text-white/70">Six leçons, une heure, et vous savez en installer et en écrire une. Le meilleur rapport temps / gain de tout le catalogue pour notre métier.</p>
+          <a class="doclink mt-3" href="https://academy.claude.com/courses/introduction-to-agent-skills" target="_blank" rel="noopener noreferrer">Ouvrir</a>
+        </div>
+        <div class="rounded-2xl p-5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+          <div class="flex items-baseline justify-between gap-3 mb-1">
+            <span class="font-display text-lg text-white">Capacités et limites des modèles</span>
+            <span class="chip" style="color:rgba(255,255,255,.45)">3 h 30</span>
+          </div>
+          <p class="text-sm text-white/70">Traite frontalement la mémoire de travail et les limites de contexte. L'antidote officiel aux idées reçues sur « la mémoire de Claude ».</p>
+          <a class="doclink mt-3" href="https://academy.claude.com/courses/ai-capabilities-and-limitations" target="_blank" rel="noopener noreferrer">Ouvrir</a>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a class="doclink" href="https://academy.claude.com/courses/claude-101" target="_blank" rel="noopener noreferrer">Claude 101 · 2 h 30</a>
+        <a class="doclink" href="https://academy.claude.com/courses/introduction-to-claude-cowork" target="_blank" rel="noopener noreferrer">Découvrir Cowork · 2 h 30</a>
+        <a class="doclink" href="https://academy.claude.com/courses/ai-fluency-framework-foundations" target="_blank" rel="noopener noreferrer">Cadre de maîtrise de l'IA · 4 h</a>
+        <a class="doclink" href="https://academy.claude.com/courses/claude-code-101" target="_blank" rel="noopener noreferrer">Claude Code 101 · 1 h</a>
+        <a class="doclink" href="https://code.claude.com/docs/en/commands" target="_blank" rel="noopener noreferrer">Les commandes</a>
+        <a class="doclink" href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener noreferrer">La mémoire</a>
+        <a class="doclink" href="https://code.claude.com/docs/en/costs" target="_blank" rel="noopener noreferrer">Maîtriser sa consommation</a>
+        <a class="doclink" href="https://support.claude.com/en/articles/8606394-how-large-is-the-context-window-on-paid-claude-plans" target="_blank" rel="noopener noreferrer">Taille du contexte par offre</a>
+      </div>
+
+      <div class="mt-5 rounded-2xl border-l-4 border-red p-5 text-sm text-white/75" style="background:rgba(255,255,255,.05)">
+        <strong class="text-white">Une honnêteté nécessaire sur les chiffres.</strong>
+        <p class="mt-2">Anthropic documente précisément la <em>taille</em> des fenêtres de contexte, mais ne publie <strong class="text-white">aucun seuil chiffré</strong> à partir duquel la qualité chuterait. La documentation reste qualitative : les performances se dégradent à mesure que le contexte se remplit. Tous les seuils précis qui circulent sont des observations de praticiens, pas des valeurs officielles — c'est pourquoi le schéma du chapitre 02 ne porte aucun chiffre.</p>
       </div>
     </div>
 
