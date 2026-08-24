@@ -263,6 +263,63 @@
   .tt.on, body[data-dark="1"] .tt.on { background:#FF0033; color:#fff; opacity:1; }
   @media (max-width:420px){ .tt { font-size:.6rem; padding:5px 9px; } }
   @media print { .tabbar { display:none !important; } }
+
+  /* ===================== LISIBILITÉ MOBILE ===================== */
+  .schema-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; }
+  .schema-scroll::-webkit-scrollbar { height:6px; }
+  .schema-scroll::-webkit-scrollbar-track { background:transparent; }
+  .schema-scroll::-webkit-scrollbar-thumb { background:#D6D3CD; border-radius:3px; }
+  .darksec .schema-scroll::-webkit-scrollbar-thumb { background:rgba(255,255,255,.25); }
+  .schema-hint { display:none; align-items:center; gap:7px; font-family:'Space Mono',monospace;
+                 font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; color:#8a8780; margin-bottom:9px; }
+  .darksec .schema-hint { color:rgba(255,255,255,.45); }
+
+  @media (max-width:900px){
+    /* plutôt qu'un schéma réduit à 3 px de texte : un schéma lisible qui défile */
+    .schema-scroll > svg.schema { min-width:820px; }
+    .schema-hint { display:flex; }
+    /* sans ceci, les éléments de grille refusent de rétrécir sous la largeur
+       du schéma et font déborder toute la page horizontalement */
+    .schema-scroll { min-width:0; max-width:100%; }
+    .grid > * { min-width:0; }
+  }
+
+  @media (max-width:760px){
+    /* maquettes d'interface : la colonne latérale prend la moitié de l'écran */
+    .side { display:none; }
+    .app { min-height:0; }
+    .appmain { padding:13px; }
+    .dd { position:static !important; width:auto !important; box-shadow:none; margin-bottom:12px; }
+    .comp { margin-top:12px; }
+    /* échelle d'effort : empiler plutôt qu'écraser la barre */
+    .effscale > div { flex-wrap:wrap; }
+    .effscale > div > span:first-child { width:auto !important; }
+    .effscale > div > span:last-child { width:100% !important; margin-top:3px; }
+    .effscale > div > div { min-width:110px; }
+    /* pilules d'onglets : ne pas pousser le menu hors écran */
+    .tt { font-size:.58rem; padding:5px 9px; letter-spacing:.04em; }
+  }
+
+  @media (max-width:520px){
+    .tool-bd { padding:15px; }
+    .tool-hd { padding:14px 15px; gap:10px; }
+    .tool-hd h4 { font-size:1rem; }
+    table.tbl { min-width:560px; }
+    .cgrid { grid-template-columns:1fr; }
+    .outbox { padding:13px; min-height:0; }
+    .verdict { padding:15px; }
+    .verdict .big { font-size:1.6rem; }
+  }
+
+  /* voile d'entête : sans lui, le contenu défile visiblement sous le logo */
+  #header { --scrim: rgba(255,255,255,.86); }
+  body[data-dark="1"] #header { --scrim: rgba(20,17,15,.86); }
+  #header::before { content:''; position:absolute; inset:0; background:var(--scrim);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    opacity:0; transition:opacity .35s ease; pointer-events:none; }
+  body.scrolled #header::before { opacity:1; }
+  #header > * { position:relative; z-index:1; }
+  @media print { #header::before { display:none; } }
 </style>
 </head>
 <body data-dark="1">
@@ -459,7 +516,7 @@
     <div class="mt-12 anim">
       <div class="lbl text-mutd mb-3">Le premier choix — répondre, ou faire</div>
       <div class="rounded-2xl p-5 md:p-7" style="background:#14110F">
-        <svg class="schema" viewBox="0 0 980 260" role="img" aria-label="Comparaison du périmètre d'action entre le mode conversation et le mode agent. En conversation, Claude répond, rédige et analyse dans la fenêtre. En mode agent, il fait tout cela et peut en plus naviguer et produire des fichiers sur votre poste.">
+        <p class="schema-hint no-print" aria-hidden="true">↔ faites glisser le schéma</p><div class="schema-scroll"><svg class="schema" viewBox="0 0 980 260" role="img" aria-label="Comparaison du périmètre d'action entre le mode conversation et le mode agent. En conversation, Claude répond, rédige et analyse dans la fenêtre. En mode agent, il fait tout cela et peut en plus naviguer et produire des fichiers sur votre poste.">
           <rect x="8" y="12" width="466" height="232" rx="16" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.15)"/>
           <text x="34" y="44" class="sv-lbl" fill="#A9A6A1">Mode conversation</text>
           <text x="34" y="70" class="sv-ttl" fill="#fff" font-size="19">Il répond</text>
@@ -481,7 +538,7 @@
           <rect x="804" y="134" width="140" height="30" rx="15" fill="#FF0033"/><text x="874" y="153" text-anchor="middle" class="sv-txt" fill="#fff">+ Produire des fichiers</text>
           <line x1="532" y1="186" x2="944" y2="186" stroke="rgba(255,255,255,.12)"/>
           <text x="532" y="212" class="sv-txt" fill="rgba(255,255,255,.44)">Périmètre : votre poste de travail.</text>
-        </svg>
+        </svg></div>
       </div>
       <p class="mt-4 text-sm text-mut max-w-3xl">Ce mode agent porte un nom : <strong class="text-ink">Cowork</strong>. La documentation le résume en une phrase — « confiez un objectif à Claude, et revenez quand c'est fait ». Il contient le mode conversation, il n'y a donc rien à perdre à travailler dedans par défaut. La règle qui en découle est simple : <strong class="text-ink">tout ce que vous savez faire vous-même sur votre ordinateur, il peut le faire</strong>. Votre travail consiste à décider quoi, et à vérifier le résultat.</p>
 
@@ -539,7 +596,7 @@
           <div class="lbl text-mutd mb-3">Le régime — cinq crans, réglables à part</div>
           <div class="rounded-2xl border border-line bg-white p-6">
             <p class="text-sm text-mut mb-5">Le niveau d'<strong class="text-ink">effort</strong> contrôle le temps que Claude passe à réfléchir, <em>indépendamment</em> du moteur choisi. Il se règle au même endroit, juste à côté du nom du modèle.</p>
-            <div class="space-y-2">
+            <div class="space-y-2 effscale">
               <div class="flex items-center gap-3"><span class="font-mono text-xs w-24 flex-none text-mutd">Faible</span><div class="h-1.5 rounded-full bg-off flex-1 overflow-hidden"><i class="block h-full bg-mutd" style="width:15%"></i></div><span class="text-xs text-mut w-36 flex-none">tâches simples</span></div>
               <div class="flex items-center gap-3"><span class="font-mono text-xs w-24 flex-none text-mutd">Moyen</span><div class="h-1.5 rounded-full bg-off flex-1 overflow-hidden"><i class="block h-full bg-mutd" style="width:35%"></i></div><span class="text-xs text-mut w-36 flex-none">économe, équilibré</span></div>
               <div class="flex items-center gap-3"><span class="font-mono text-xs w-24 flex-none text-reddark font-bold">Élevé</span><div class="h-1.5 rounded-full bg-off flex-1 overflow-hidden"><i class="block h-full bg-red" style="width:60%"></i></div><span class="text-xs text-mut w-36 flex-none"><strong class="text-ink">le réglage par défaut</strong></span></div>
@@ -597,7 +654,7 @@
 
       <div>
         <div class="lbl text-mutd mb-3">Ce qui compose une réponse</div>
-        <svg class="schema" viewBox="0 0 980 300" role="img" aria-label="Schéma : votre brief entre dans Claude, qui est configuré par un moteur, un niveau d'effort, des compétences et des connecteurs. Il en sort un livrable que vous validez ou réajustez, en repassant par le brief.">
+        <p class="schema-hint no-print" aria-hidden="true">↔ faites glisser le schéma</p><div class="schema-scroll"><svg class="schema" viewBox="0 0 980 300" role="img" aria-label="Schéma : votre brief entre dans Claude, qui est configuré par un moteur, un niveau d'effort, des compétences et des connecteurs. Il en sort un livrable que vous validez ou réajustez, en repassant par le brief.">
           <defs>
             <marker id="arw" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#FF0033"/></marker>
             <marker id="arwg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#A9A6A1"/></marker>
@@ -635,7 +692,7 @@
           <text x="904" y="156" text-anchor="middle" class="sv-txt" fill="rgba(255,255,255,.67)">ou vous réajustez</text>
           <path d="M904,190 L904,252 L83,252 L83,190" fill="none" stroke="#A9A6A1" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#arwg)"/>
           <text x="493" y="270" text-anchor="middle" class="sv-lbl" fill="#8a8780">On repasse par le brief — jamais par la retouche manuelle</text>
-        </svg>
+        </svg></div>
       </div>
     </div>
 
@@ -730,7 +787,7 @@
       <div class="lbl text-mutd mb-3">Pourquoi une compétence ne ralentit pas Claude</div>
       <div class="rounded-2xl border border-line bg-white p-6 md:p-8">
         <p class="text-sm text-mut max-w-3xl mb-6">C'est la question qu'on pose toujours : « si j'active dix compétences, est-ce qu'il devient lent ? » Non — parce qu'elles se chargent par paliers. Il ne lit vraiment que celle dont il a besoin, au moment où il en a besoin.</p>
-        <svg class="schema" viewBox="0 0 980 240" role="img" aria-label="Les compétences se chargent en trois paliers : le nom et la description toujours, les instructions seulement quand la compétence se déclenche, les ressources uniquement à la demande.">
+        <p class="schema-hint no-print" aria-hidden="true">↔ faites glisser le schéma</p><div class="schema-scroll"><svg class="schema" viewBox="0 0 980 240" role="img" aria-label="Les compétences se chargent en trois paliers : le nom et la description toujours, les instructions seulement quand la compétence se déclenche, les ressources uniquement à la demande.">
           <defs><marker id="arwS" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#FF0033"/></marker></defs>
           <rect x="8" y="30" width="300" height="150" rx="14" fill="#F7F6F4" stroke="#E6E4E0"/>
           <text x="32" y="60" class="sv-lbl" fill="#8a8780">Palier 01 — toujours chargé</text>
@@ -761,7 +818,7 @@
           <text x="807" y="161" text-anchor="middle" class="sv-lbl" fill="rgba(255,255,255,.6)">coût nul si non lu</text>
 
           <text x="490" y="215" text-anchor="middle" class="sv-lbl" fill="#8a8780">Seul ce qui sert occupe la mémoire de travail</text>
-        </svg>
+        </svg></div>
         <div class="mt-6 flex flex-wrap items-center gap-3">
           <p class="text-sm text-mut flex-1 min-w-[280px]">Quatre compétences sont fournies d'office et s'activent toutes seules quand vous demandez un document : <strong class="text-ink">présentation, tableur, document texte et PDF</strong>. Vous n'avez rien à faire.</p>
           <a class="doclink" href="https://claude.com/docs/skills/overview" target="_blank" rel="noopener noreferrer">Les compétences</a>
@@ -986,7 +1043,7 @@
 
     <div class="mt-12 anim">
       <div class="lbl text-mutd mb-3">Toutes les sources ne se valent pas</div>
-      <svg class="schema" viewBox="0 0 980 300" role="img" aria-label="Pyramide des sources de vérité : au sommet le fichier de suivi maîtrisé par l'équipe, au milieu les matériaux bruts comme les transcripts, à la base les synthèses déjà faites qui sont déjà interprétées.">
+      <p class="schema-hint no-print" aria-hidden="true">↔ faites glisser le schéma</p><div class="schema-scroll"><svg class="schema" viewBox="0 0 980 300" role="img" aria-label="Pyramide des sources de vérité : au sommet le fichier de suivi maîtrisé par l'équipe, au milieu les matériaux bruts comme les transcripts, à la base les synthèses déjà faites qui sont déjà interprétées.">
         <polygon points="490,24 610,110 370,110" fill="#1A1A1A"/>
         <text x="490" y="86" text-anchor="middle" class="sv-lbl" fill="#FF5D76">Niveau 01</text>
         <rect x="640" y="42" width="330" height="62" rx="12" fill="#fff" stroke="#1A1A1A" stroke-width="1.5"/>
@@ -1005,7 +1062,7 @@
         <text x="150" y="146" text-anchor="middle" class="sv-lbl" fill="#5A5A5A">Ce qu'il faut</text>
         <text x="150" y="166" text-anchor="middle" class="sv-lbl" fill="#5A5A5A">nommer dans</text>
         <text x="150" y="186" text-anchor="middle" class="sv-lbl" fill="#5A5A5A">votre brief</text>
-      </svg>
+      </svg></div>
       <p class="mt-5 text-sm text-mut max-w-3xl">Une synthèse rédigée il y a trois mois peut avoir été corrigée depuis sans que le document l'ait été. Si vous ne précisez rien, Claude mélangera les trois niveaux — et le résultat sera juste en apparence. La consigne à prendre l'habitude d'écrire : <strong class="text-ink">« ne prends en compte que [telle source], écarte [telle autre] »</strong>.</p>
     </div>
 
@@ -1087,7 +1144,7 @@
 
     <div class="mt-12 anim">
       <div class="rounded-2xl p-5 md:p-7" style="background:#14110F">
-        <svg class="schema" viewBox="0 0 980 250" role="img" aria-label="Boucle en quatre temps : briefer, laisser faire, contrôler, réajuster — puis on repasse par le brief.">
+        <p class="schema-hint no-print" aria-hidden="true">↔ faites glisser le schéma</p><div class="schema-scroll"><svg class="schema" viewBox="0 0 980 250" role="img" aria-label="Boucle en quatre temps : briefer, laisser faire, contrôler, réajuster — puis on repasse par le brief.">
           <defs><marker id="arw2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#FF0033"/></marker></defs>
           <circle cx="118" cy="106" r="46" fill="#FF0033"/>
           <text x="118" y="100" text-anchor="middle" class="sv-ttl" fill="#fff" font-size="22">01</text>
@@ -1114,7 +1171,7 @@
           <text x="772" y="197" text-anchor="middle" class="sv-txt" fill="rgba(255,255,255,.44)">pas le livrable à la main.</text>
           <path d="M818,106 L900,106 L900,40 L118,40 L118,58" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#arw2)"/>
           <text x="509" y="30" text-anchor="middle" class="sv-lbl" fill="rgba(255,255,255,.44)">Deux tours sans progrès ? On repart d'une conversation neuve.</text>
-        </svg>
+        </svg></div>
       </div>
     </div>
 
@@ -1490,7 +1547,7 @@
 <script>
 /* ============ chrome de page ============ */
 const prog=document.getElementById('navprog');
-addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
+addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';document.body.classList.toggle('scrolled',h.scrollTop>70);},{passive:true});
 
 const header=document.getElementById('header');
 const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){const d=e.target.dataset.theme==='dark';document.body.dataset.dark=d?'1':'0';header.style.color=d?'#fff':'#1A1A1A';}});},{rootMargin:'-10% 0px -85% 0px'});

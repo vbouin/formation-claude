@@ -299,6 +299,63 @@
     kbd { background:#F7F6F4 !important; border-color:#c4c1bb !important; color:#1A1A1A !important; }
     table.tbl { break-inside:auto; } table.tbl tr { break-inside:avoid; }
   }
+
+  /* ===================== LISIBILITÉ MOBILE ===================== */
+  .schema-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; }
+  .schema-scroll::-webkit-scrollbar { height:6px; }
+  .schema-scroll::-webkit-scrollbar-track { background:transparent; }
+  .schema-scroll::-webkit-scrollbar-thumb { background:#D6D3CD; border-radius:3px; }
+  .darksec .schema-scroll::-webkit-scrollbar-thumb { background:rgba(255,255,255,.25); }
+  .schema-hint { display:none; align-items:center; gap:7px; font-family:'Space Mono',monospace;
+                 font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; color:#8a8780; margin-bottom:9px; }
+  .darksec .schema-hint { color:rgba(255,255,255,.45); }
+
+  @media (max-width:900px){
+    /* plutôt qu'un schéma réduit à 3 px de texte : un schéma lisible qui défile */
+    .schema-scroll > svg.schema { min-width:820px; }
+    .schema-hint { display:flex; }
+    /* sans ceci, les éléments de grille refusent de rétrécir sous la largeur
+       du schéma et font déborder toute la page horizontalement */
+    .schema-scroll { min-width:0; max-width:100%; }
+    .grid > * { min-width:0; }
+  }
+
+  @media (max-width:760px){
+    /* maquettes d'interface : la colonne latérale prend la moitié de l'écran */
+    .side { display:none; }
+    .app { min-height:0; }
+    .appmain { padding:13px; }
+    .dd { position:static !important; width:auto !important; box-shadow:none; margin-bottom:12px; }
+    .comp { margin-top:12px; }
+    /* échelle d'effort : empiler plutôt qu'écraser la barre */
+    .effscale > div { flex-wrap:wrap; }
+    .effscale > div > span:first-child { width:auto !important; }
+    .effscale > div > span:last-child { width:100% !important; margin-top:3px; }
+    .effscale > div > div { min-width:110px; }
+    /* pilules d'onglets : ne pas pousser le menu hors écran */
+    .tt { font-size:.58rem; padding:5px 9px; letter-spacing:.04em; }
+  }
+
+  @media (max-width:520px){
+    .tool-bd { padding:15px; }
+    .tool-hd { padding:14px 15px; gap:10px; }
+    .tool-hd h4 { font-size:1rem; }
+    table.tbl { min-width:560px; }
+    .cgrid { grid-template-columns:1fr; }
+    .outbox { padding:13px; min-height:0; }
+    .verdict { padding:15px; }
+    .verdict .big { font-size:1.6rem; }
+  }
+
+  /* voile d'entête : sans lui, le contenu défile visiblement sous le logo */
+  #header { --scrim: rgba(255,255,255,.86); }
+  body[data-dark="1"] #header { --scrim: rgba(20,17,15,.86); }
+  #header::before { content:''; position:absolute; inset:0; background:var(--scrim);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    opacity:0; transition:opacity .35s ease; pointer-events:none; }
+  body.scrolled #header::before { opacity:1; }
+  #header > * { position:relative; z-index:1; }
+  @media print { #header::before { display:none; } }
 </style>
 </head>
 <body data-dark="1">
@@ -404,7 +461,7 @@
 
     <div class="mt-12 anim">
       <div class="rounded-2xl border border-line bg-off p-6 md:p-8">
-        <svg class="schema" viewBox="0 0 900 330" role="img" aria-label="Les six couches qui remplissent le contexte à chaque requête : les instructions de l'éditeur, la description des outils, la mémoire, les fichiers injectés, les réponses d'outils, et l'historique de la conversation avec le raisonnement.">
+        <p class="schema-hint no-print" aria-hidden="true">↔ faites glisser le schéma</p><div class="schema-scroll"><svg class="schema" viewBox="0 0 900 330" role="img" aria-label="Les six couches qui remplissent le contexte à chaque requête : les instructions de l'éditeur, la description des outils, la mémoire, les fichiers injectés, les réponses d'outils, et l'historique de la conversation avec le raisonnement.">
           <text x="450" y="24" text-anchor="middle" class="sv-lbl" fill="#8a8780">Ce qui est renvoyé au modèle à chaque requête</text>
           <g>
             <rect x="70" y="42" width="760" height="36" rx="9" fill="#fff" stroke="#E6E4E0"/>
@@ -427,7 +484,7 @@
             <text x="390" y="275" class="sv-txt" fill="#D10029" font-weight="600">de loin le plus gros poste</text>
           </g>
           <text x="450" y="312" text-anchor="middle" class="sv-txt" fill="#5A5A5A">Vous n'écrivez que la dernière ligne — mais les six sont relues à chaque tour.</text>
-        </svg>
+        </svg></div>
       </div>
     </div>
 
@@ -454,7 +511,7 @@
 
     <div class="mt-12 anim">
       <div class="rounded-2xl border border-line bg-white p-6 md:p-8">
-        <svg class="schema" viewBox="0 0 900 330" role="img" aria-label="Courbe de la qualité du raisonnement en fonction de la charge du contexte : élevée au début, tolérable ensuite, puis en net déclin.">
+        <p class="schema-hint no-print" aria-hidden="true">↔ faites glisser le schéma</p><div class="schema-scroll"><svg class="schema" viewBox="0 0 900 330" role="img" aria-label="Courbe de la qualité du raisonnement en fonction de la charge du contexte : élevée au début, tolérable ensuite, puis en net déclin.">
           <rect x="80" y="40" width="290" height="220" fill="#F0FAF4"/>
           <rect x="370" y="40" width="150" height="220" fill="#FEF9EC"/>
           <rect x="520" y="40" width="310" height="220" fill="#FFF2F4"/>
@@ -474,7 +531,7 @@
           <text x="675" y="232" text-anchor="middle" class="sv-txt" fill="#D10029" font-weight="700">Il perd le fil</text>
           <text x="675" y="250" text-anchor="middle" class="sv-lbl" fill="#D10029">très long échange</text>
           <text x="465" y="322" text-anchor="middle" class="sv-txt" fill="#5A5A5A">Le seuil exact dépend du modèle et de la tâche — c'est la pente qui compte, pas le chiffre.</text>
-        </svg>
+        </svg></div>
       </div>
     </div>
 
@@ -527,7 +584,7 @@
 
     <div class="mt-12 anim">
       <div class="rounded-2xl border border-line bg-off p-6 md:p-8">
-        <svg class="schema" viewBox="0 0 900 270" role="img" aria-label="Le cycle agentique : votre demande arrive au modèle, qui décide d'appeler un outil, reçoit le résultat, et reboucle jusqu'à produire une réponse finale.">
+        <p class="schema-hint no-print" aria-hidden="true">↔ faites glisser le schéma</p><div class="schema-scroll"><svg class="schema" viewBox="0 0 900 270" role="img" aria-label="Le cycle agentique : votre demande arrive au modèle, qui décide d'appeler un outil, reçoit le résultat, et reboucle jusqu'à produire une réponse finale.">
           <defs><marker id="mkA" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#8a8780"/></marker>
                 <marker id="mkAr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#FF0033"/></marker></defs>
           <rect x="24" y="106" width="140" height="58" rx="12" fill="#1A1A1A"/>
@@ -548,7 +605,7 @@
           <text x="601" y="204" text-anchor="middle" class="sv-txt" fill="#1A1A1A" font-weight="700">…ou il conclut</text>
           <text x="601" y="222" text-anchor="middle" class="sv-lbl" fill="#0f9d58">réponse finale</text>
           <text x="450" y="262" text-anchor="middle" class="sv-txt" fill="#5A5A5A">La boucle tourne tant que ce n'est pas résolu — et <tspan font-weight="700" fill="#1A1A1A">chaque tour ajoute au contexte</tspan>.</text>
-        </svg>
+        </svg></div>
       </div>
     </div>
 
@@ -714,7 +771,7 @@ Ce que le livrable doit produire comme effet — <span class="g">l'intention, pa
       <div class="anim">
         <div class="rounded-2xl border border-line bg-white p-6">
           <div class="lbl text-mutd mb-3">Comment fonctionne la recherche documentaire</div>
-          <svg class="schema" viewBox="0 0 620 190" role="img" aria-label="Une question déclenche une recherche dans la base, dont les extraits nourrissent la réponse.">
+          <p class="schema-hint no-print" aria-hidden="true">↔ faites glisser le schéma</p><div class="schema-scroll"><svg class="schema" viewBox="0 0 620 190" role="img" aria-label="Une question déclenche une recherche dans la base, dont les extraits nourrissent la réponse.">
             <defs><marker id="mkB" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#8a8780"/></marker></defs>
             <rect x="10" y="72" width="104" height="46" rx="10" fill="#1A1A1A"/>
             <text x="62" y="100" text-anchor="middle" class="sv-txt" fill="#fff" font-weight="600">La question</text>
@@ -733,7 +790,7 @@ Ce que le livrable doit produire comme effet — <span class="g">l'intention, pa
             <rect x="524" y="72" width="86" height="46" rx="10" fill="#F0FAF4" stroke="#0f9d58"/>
             <text x="567" y="100" text-anchor="middle" class="sv-txt" fill="#1A1A1A" font-weight="600">Sourcée</text>
             <text x="310" y="168" text-anchor="middle" class="sv-txt" fill="#5A5A5A">Toute la qualité se joue dans l'étape du milieu : si la recherche rate le bon passage, la réponse sera fausse avec aplomb.</text>
-          </svg>
+          </svg></div>
         </div>
       </div>
       <div class="anim">
@@ -869,7 +926,7 @@ Ce que le livrable doit produire comme effet — <span class="g">l'intention, pa
 
 <script>
 const prog=document.getElementById('navprog');
-addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
+addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';document.body.classList.toggle('scrolled',h.scrollTop>70);},{passive:true});
 
 const header=document.getElementById('header');
 const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){const d=e.target.dataset.theme==='dark';document.body.dataset.dark=d?'1':'0';header.style.color=d?'#fff':'#1A1A1A';}});},{rootMargin:'-10% 0px -85% 0px'});
