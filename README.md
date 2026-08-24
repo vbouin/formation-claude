@@ -63,8 +63,8 @@ python3 -m http.server 4835 --directory .
 
 ## Crédits
 
-Réalisé par [Exoflow](https://exoflow.fr). Le contenu est issu de sessions de formation internes et recoupé avec la documentation officielle d'Anthropic, dont les liens figurent tout au long du guide.
+Un guide Exoflow, par Victor.
 
-Le niveau avancé est une version dépersonnalisée et anonymisée d'une note interne : le diagnostic d'usage individuel, les conseils de positionnement et les noms de clients en ont été retirés avant publication.
+Les points techniques renvoient à la documentation officielle d'Anthropic, dont les liens figurent tout au long des deux niveaux.
 
 Les copies d'écran de l'interface sont des reconstitutions graphiques, pas des captures : elles restent lisibles à l'impression et ne vieillissent pas au rythme des mises à jour du produit.

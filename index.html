@@ -357,7 +357,7 @@
       <a href="#programme" class="bg-red text-white px-7 py-3.5 rounded-full font-semibold hover:scale-[1.03] transition inline-flex items-center gap-2">Commencer →</a>
       <a href="#cas" class="border border-white/25 text-white px-7 py-3.5 rounded-full font-semibold hover:bg-white/10 transition">Aller aux cas d'usage</a>
     </div>
-    <p class="mt-8 text-sm text-white/45 font-mono anim">Exoflow — d'après une session de formation interne, recoupée avec la documentation d'Anthropic.</p>
+    <p class="mt-8 text-sm text-white/45 font-mono anim">Un guide Exoflow — par Victor.</p>
   </div>
 </section>
 
@@ -1006,7 +1006,7 @@
         <text x="150" y="166" text-anchor="middle" class="sv-lbl" fill="#5A5A5A">nommer dans</text>
         <text x="150" y="186" text-anchor="middle" class="sv-lbl" fill="#5A5A5A">votre brief</text>
       </svg>
-      <p class="mt-5 text-sm text-mut max-w-3xl">Une synthèse rédigée il y a trois mois peut avoir été corrigée depuis sans que le document l'ait été. Si vous ne précisez rien, Claude mélangera les trois niveaux — et le résultat sera juste en apparence. La consigne à prendre l'habitude d'écrire : <strong class="text-ink">« ne prends en compte que [telle source], ignore [telle autre] »</strong>.</p>
+      <p class="mt-5 text-sm text-mut max-w-3xl">Une synthèse rédigée il y a trois mois peut avoir été corrigée depuis sans que le document l'ait été. Si vous ne précisez rien, Claude mélangera les trois niveaux — et le résultat sera juste en apparence. La consigne à prendre l'habitude d'écrire : <strong class="text-ink">« ne prends en compte que [telle source], écarte [telle autre] »</strong>.</p>
     </div>
 
     <div class="mt-14 grid md:grid-cols-3 gap-5">
@@ -1567,10 +1567,10 @@ const GF=[["intention","Mon intention — l'effet recherché","Convaincre le cli
  ["contexte","Le contexte","Étude qualitative, 53 entretiens, secteur automobile."],
  ["livrable","Le livrable attendu","Une présentation de 20 slides."],
  ["contraintes","Les contraintes","Charte du dossier. Un message par slide, des schémas."],
- ["donnees","Les données à utiliser","Les transcripts du dossier. Pas les monographies."]];
+ ["donnees","Les données à utiliser","Les transcriptions du dossier. Pas les synthèses déjà rédigées."]];
 const GM={intention:"Ce que je cherche à obtenir",contexte:"Le contexte",livrable:"Le livrable attendu",contraintes:"Les contraintes à respecter",donnees:"Les données à utiliser"};
 const PRESETS={
- "Analyser des entretiens":{intention:"Faire ressortir les lignes de partage entre les répondants, pour orienter la suite de l'étude.",contexte:"Étude qualitative sur [sujet], [N] entretiens semi-directifs déjà retranscrits.",livrable:"Une typologie en deux axes, avec un nom et deux verbatims par groupe.",contraintes:"Chaque affirmation doit être adossée à un verbatim sourcé. Signale les cas inclassables.",donnees:"Les transcripts uniquement. Ignore les monographies, déjà interprétées."},
+ "Analyser des entretiens":{intention:"Faire ressortir les lignes de partage entre les répondants, pour orienter la suite de l'étude.",contexte:"Étude qualitative sur [sujet], [N] entretiens semi-directifs déjà retranscrits.",livrable:"Une typologie en deux axes, avec un nom et deux verbatims par groupe.",contraintes:"Chaque affirmation doit être adossée à un verbatim sourcé. Signale les cas inclassables.",donnees:"Les transcriptions uniquement. Écarte les synthèses déjà rédigées, elles sont déjà interprétées."},
  "Faire le point sur un projet":{intention:"Savoir où on en est avant mon rendez-vous de demain, sans relire six mois de mails.",contexte:"Projet [nom] avec [client], démarré en [mois].",livrable:"Une note d'une page : chronologie, état actuel, points ouverts, qui attend quoi.",contraintes:"Distingue ce qui est acté de ce qui est encore en discussion.",donnees:"Ma messagerie, y compris les échanges où je suis seulement en copie."},
  "Produire un support client":{intention:"Que le comité reparte avec une décision claire, pas avec des questions.",contexte:"Restitution d'une étude auprès de [audience].",livrable:"Une présentation de [N] slides.",contraintes:"Charte graphique du dossier. Un message par slide, des schémas plutôt que des listes.",donnees:"Le rapport final et les verbatims du corpus."},
  "Nettoyer un fichier":{intention:"Savoir si ces données sont exploitables avant de lancer l'analyse.",contexte:"Export de terrain reçu du prestataire, non vérifié.",livrable:"Un diagnostic écrit, pas un fichier corrigé.",contraintes:"Ne corrige rien sans me demander. Liste ce qui cloche par ordre de gravité.",donnees:"Le fichier joint uniquement."}};
@@ -1602,7 +1602,7 @@ if(gCp)gCp.addEventListener('click',()=>{const o=document.getElementById('gOut')
 /* ============ OUTIL 3 — catalogue ============ */
 const CASES=[
  ["Qualitatif","Profiler un export de terrain","Voici l'export brut de l'étude. Profile-moi ce fichier avant toute analyse : structure des colonnes, valeurs manquantes, doublons, réponses aberrantes, incohérences de codage. Ne corrige rien pour l'instant — liste ce qui cloche et ce que tu recommandes.",["données","contrôle"],1],
- ["Qualitatif","Construire une typologie de répondants","À partir des transcripts uniquement — ignore les monographies, déjà interprétées — propose une typologie sur deux axes que tu justifieras. Pour chaque groupe : un nom, les traits distinctifs, deux verbatims, et l'effectif. Signale à part les répondants inclassables.",["analyse","synthèse"],3],
+ ["Qualitatif","Construire une typologie de répondants","À partir des transcriptions uniquement — écarte les synthèses déjà rédigées, elles sont déjà interprétées — propose une typologie sur deux axes que tu justifieras. Pour chaque groupe : un nom, les traits distinctifs, deux verbatims, et l'effectif. Signale à part les répondants inclassables.",["analyse","synthèse"],3],
  ["Qualitatif","Vérifier une hypothèse dans le corpus","Hypothèse à tester : « [énoncé] ». Passe le corpus en revue et rends-moi trois choses : ce qui la confirme (verbatims et numéro d'entretien), ce qui la contredit, et ce sur quoi le corpus ne permet pas de trancher. Ne comble aucun trou par déduction.",["analyse","rigueur"],2],
  ["Qualitatif","Extraire les verbatims d'un thème","Relève tous les passages du corpus qui parlent de [thème]. Pour chacun : le verbatim exact, l'identifiant du répondant, une phrase de contexte. Classe-les par tonalité — adhésion, réserve, rejet. Ne reformule aucun verbatim.",["verbatim"],1],
  ["Qualitatif","Préparer un guide d'entretien","Nous démarrons une étude sur [sujet] auprès de [cible]. Objectif de connaissance : [ce qu'on cherche à comprendre]. Propose un guide semi-directif d'une heure : phases, questions ouvertes, relances. Signale les questions qui risquent d'induire la réponse.",["préparation"],1],
